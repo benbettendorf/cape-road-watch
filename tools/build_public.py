@@ -89,7 +89,11 @@ def main(src_path, out_path):
 /* Public page additions */
 #rw [hidden] { display: none !important; }
 #rw { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.45; text-align: left; min-height: 100vh; }
-#rw h1, #rw h2, #rw h3, #rw h4 { letter-spacing: normal; text-transform: none; }
+#rw h1, #rw h2, #rw h3, #rw h4 { letter-spacing: normal; text-transform: none; color: inherit; font-family: var(--font-display); }
+#rw input, #rw select, #rw textarea { text-transform: none; letter-spacing: normal; font-family: var(--font-body); color: var(--fg); }
+#rw input::placeholder, #rw textarea::placeholder { text-transform: none; letter-spacing: normal; }
+#rw th, #rw td { border: 0; border-bottom: 1px solid var(--line); padding: 6px 8px; background: none; }
+#rw p { letter-spacing: normal; }
 #rw .brand h1, #rw section > h2, #rw .ongo-head, #rw .sev { text-transform: uppercase; }
 #rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; }
 #rw .rw-credit { color: var(--muted); }

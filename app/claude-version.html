@@ -982,7 +982,10 @@ function eventBody(m) {
       const tb = h("tbody");
       for (const c of cl) {
         const f = toDate(c.from), t = toDate(c.to);
-        const when = f && t ? fTime.format(f) + "–" + fTime.format(t) + (dayKey(f) !== dayKey(m.s) ? " " + fDayNum.format(f) : "") : (c.note || "Times to be confirmed");
+        const sameDay = f && t && (dayKey(f) === dayKey(t) || (t - f <= DAY && fTime.format(t) === "00:00"));
+        const when = f && t ? (sameDay
+          ? fTime.format(f) + "–" + fTime.format(t) + (dayKey(f) !== dayKey(m.s) ? " " + fDayNum.format(f) : "")
+          : fDayNum.format(f) + " " + fTime.format(f) + " → " + fDayNum.format(t) + " " + fTime.format(t)) : (c.note || "Times to be confirmed");
         tb.append(h("tr", null, h("td", null, h("b", null, c.road)), h("td", null, c.section || ""), h("td", { class: "t" }, when), h("td", null, c.kind === "partial" ? "Partial" : c.kind === "restricted" ? "Restricted" : "Closed")));
       }
       box.append(h("div", { class: "tbl" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Road"), h("th", null, "Section"), h("th", null, "When"), h("th", null, "Type"))), tb)));
