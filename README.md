@@ -19,3 +19,10 @@ Event road closures, traffic and crowd warnings for Cape Town and 80 km around i
 3. The public page loads `events.json` from this repository each time it opens, and every 30 minutes while open.
 
 Manual corrections made in the Claude version are applied in the export; dismissed and cancelled events are left out.
+
+## Making changes to the page
+
+1. Edit `app/claude-version.html` and add a dated entry at the top of `CHANGELOG` (shown under "What's new" in the header).
+2. Republish the Claude version from that file.
+3. Run `python3 tools/build_public.py app/claude-version.html web/roadwatch.html`, commit and push.
+4. Re-paste `web/roadwatch.html` into the Elementor HTML widget on Obi's site (use "Copy raw file" on GitHub).
