@@ -14,6 +14,7 @@ import re
 import sys
 
 DATA_URL = "https://raw.githubusercontent.com/benbettendorf/cape-road-watch/main/events.json"
+FILMS_URL = "https://raw.githubusercontent.com/benbettendorf/cape-road-watch/main/films.json"
 
 
 def rep(s, old, new, count=1):
@@ -117,7 +118,17 @@ body:has(#rw) { background: var(--bg); margin: 0; }
     a = s.index("(async () => {\n  if (!window.claude")
     b = s.index("})();\n})();\n</script>")
     loader = f'''const DATA_URL = "{DATA_URL}";
+const FILMS_URL = "{FILMS_URL}";
+async function loadFilms() {{
+  try {{
+    const r = await fetch(FILMS_URL + "?v=" + Math.floor(Date.now() / 600000), {{ cache: "no-store" }});
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j && j.days) {{ films = {{ days: j.days, generatedAt: j.generatedAt }}; if (raw.length) render(); }}
+  }} catch (err) {{ /* film shoots are optional */ }}
+}}
 async function loadEvents(first) {{
+  loadFilms();
   try {{
     const r = await fetch(DATA_URL + "?v=" + Math.floor(Date.now() / 600000), {{ cache: "no-store" }});
     if (!r.ok) throw new Error("HTTP " + r.status);

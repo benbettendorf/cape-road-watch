@@ -310,6 +310,61 @@ svg.map { display: block; width: 100%; height: auto; max-height: 72vh; }
 .sev.works-pill i { width: 18px; height: 10px; background: repeating-linear-gradient(-45deg, var(--works-a) 0 4px, var(--works-b) 4px 8px); }
 .m-works { fill: none; stroke: url(#worksPat); stroke-width: 7; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .wk-a { fill: var(--works-a); } .wk-b { fill: var(--works-b); }
+/* Day icons: film clapper (bottom left), roadworks bollard (bottom right) */
+.cal-day { position: relative; padding-bottom: 22px; }
+.cal-ic { position: absolute; bottom: 4px; width: 16px; height: 16px; display: block; }
+.cal-ic.film { left: 4px; color: var(--fg); }
+.cal-ic.works { right: 4px; }
+.cal-ic svg, .ic-in svg { display: block; width: 100%; height: 100%; }
+.ic-in { display: inline-block; flex: none; width: 14px; height: 14px; }
+.daytab { position: relative; }
+.daytab .dt-ic { position: absolute; top: 5px; right: 6px; width: 13px; height: 13px; }
+.sev.plain { color: var(--fg); background: var(--surface-2); }
+@media (max-width: 560px) { .cal-day { padding-bottom: 19px; } .cal-ic { width: 14px; height: 14px; bottom: 3px; } .cal-ic.film { left: 3px; } .cal-ic.works { right: 3px; } }
+/* Four view tabs; on phones the labels shorten and the icons drop */
+.viewtabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.viewtabs button { white-space: nowrap; }
+.viewtabs .short { display: none; }
+@media (max-width: 560px) { .viewtabs button { font-size: 0.95rem; gap: 0; padding: 0 2px; } .viewtabs svg { display: none; } .viewtabs .long { display: none; } .viewtabs .short { display: inline; } }
+/* Film shoots */
+.film-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.film-head h3 { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; margin: 0; }
+.film-head span { font-size: 0.82rem; color: var(--muted); }
+.daytab .n { font-family: var(--font-data); font-size: 0.74rem; color: var(--fg); font-weight: 600; }
+.film-sum { font-size: 0.92rem; margin: 0 0 10px; }
+.film-sum b { font-family: var(--font-display); }
+.shoots { display: grid; gap: 8px; }
+.shoot { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.shoot.open { border-color: var(--muted); }
+.shoot-head { display: grid; grid-template-columns: 22px minmax(0, 1fr) 20px; gap: 10px; align-items: start; width: 100%; background: none; border: 0; padding: 10px 12px; text-align: left; cursor: pointer; color: inherit; }
+.s-ic { width: 20px; height: 20px; color: var(--fg); margin-top: 2px; }
+.s-ic svg { display: block; width: 100%; height: 100%; }
+.s-main { min-width: 0; display: grid; gap: 2px; }
+.s-co { font-family: var(--font-display); font-weight: 800; font-size: 1rem; line-height: 1.25; }
+.s-meta { font-size: 0.85rem; color: var(--muted); }
+.s-where { font-size: 0.88rem; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.chip.rc { display: inline-flex; align-items: center; gap: 4px; border-color: #c4510f; color: var(--fg); }
+.rc-t { display: inline-flex; align-items: center; gap: 4px; color: var(--fg); font-weight: 600; }
+.s-tog { width: 8px; height: 8px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); margin: 6px 4px 0; }
+.shoot.open .s-tog { transform: rotate(-135deg); margin-top: 10px; }
+.shoot-body { border-top: 1px solid var(--line); background: var(--surface-2); padding: 12px 14px 14px 44px; display: grid; gap: 10px; font-size: 0.9rem; }
+.shoot-body .facts { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.f-label { font-size: 0.75rem; color: var(--muted); margin: 0 0 4px; }
+.locs { margin: 0; padding-left: 1.1rem; display: grid; gap: 4px; }
+.lw { display: block; font-weight: 700; }
+.lm { display: block; font-size: 0.8rem; color: var(--muted); }
+.lm .rc-t { font-size: 0.8rem; }
+.f-small { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.shoot.pend { background: transparent; border-style: dashed; }
+.shoot.pend .shoot-head { opacity: 0.8; }
+.shoot.pend .s-ic { color: var(--muted); }
+.pend-list { border-top: 1px dashed var(--line); padding: 6px 12px 10px 44px; display: grid; font-size: 0.85rem; color: var(--muted); }
+.pend-row { display: grid; gap: 1px; padding: 5px 0; border-bottom: 1px dotted var(--line); }
+.pend-row:last-child { border-bottom: 0; }
+.pend-row b { color: var(--fg); font-family: var(--font-display); }
+.pend-row .rc-t { font-size: 0.8rem; }
+@media (max-width: 560px) { .shoot-head { grid-template-columns: 18px minmax(0, 1fr) 16px; gap: 8px; } .s-ic { width: 18px; height: 18px; } .shoot-body, .pend-list { padding-left: 14px; } }
 footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
 @media (prefers-reduced-motion: no-preference) { .ev-body { animation: drop 140ms ease-out; } @keyframes drop { from { opacity: 0.4; transform: translateY(-4px); } to { opacity: 1; transform: none; } } }
 </style>
@@ -339,7 +394,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
 
     <section id="secList" hidden>
       <div class="viewtabs" id="viewSeg" role="tablist" aria-label="View"></div>
-      <div class="filters">
+      <div class="filters" id="filters">
         <div class="seg" id="rangeSeg" role="group" aria-label="Time range"></div>
         <div class="seg" id="catSeg" role="group" aria-label="Category"></div>
         <input class="search" id="q" type="search" placeholder="Search events, roads or suburbs" aria-label="Search">
@@ -366,6 +421,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
   </main>
 </div>
 <div class="wrap"><footer id="foot"></footer></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rcStripe" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f26a1b"/><rect width="2.4" height="5" fill="#ffffff"/></pattern></defs></svg>
 
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form class="sheet" id="form" novalidate>
@@ -442,10 +498,17 @@ const CATS = {
 const CAT_GROUPS = [
   ["all", "All"], ["sport", "Sport", ["stadium", "venue"]], ["race", "Races", ["race"]],
   ["festival", "Festivals & shows", ["festival", "outoftown"]], ["conference", "Conferences", ["conference"]],
-  ["civic", "Protests & government", ["protest", "strike", "government"]], ["roadworks", "Roadworks", ["roadworks", "filming", "surge"]]
+  ["civic", "Protests & government", ["protest", "strike", "government"]], ["roadworks", "Roadworks", ["roadworks", "surge"]],
+  ["filming", "Film shoots", ["filming"]]
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
+  ["2026-11-28", [
+    "New Film Shoots tab: City-permitted film shoots in the City Centre for the next 10 days, with streets, times and possible road closures.",
+    "A clapper on the calendar marks days with permitted film shoots in the City Centre, and busy filming days now count towards the day's colour.",
+    "Roadworks are now marked with a small bollard on the calendar instead of a striped bar.",
+    "New Film shoots filter in the List."
+  ]],
   ["2026-11-27", [
     "Added this What's new list.",
     "Cape Road Watch now has a public page, so you don't need a Claude account to use it.",
@@ -467,7 +530,7 @@ const CHANGELOG = [
 const LEVELS = { 0: "Clear", 1: "Minor", 2: "Low", 3: "Medium", 4: "High", 5: "Extreme" };
 const HOUR = 3600e3, DAY = 24 * HOUR;
 
-const state = { range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
+const state = { range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list", "film"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, filmDay: null, filmOpen: new Set(), ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
 const ZONE_HINTS = {
   cbd: "CBD, Foreshore, Bo-Kaap, Gardens, District Six", greenpoint: "Green Point, Mouille Point, V&A Waterfront, De Waterkant",
   atlantic: "Sea Point to Camps Bay, Llandudno, Hout Bay", southern: "Observatory to Tokai: Newlands, Claremont, Wynberg, Constantia",
@@ -484,6 +547,7 @@ let prefs = localPrefs(), prefsRef = null;
 function inInterest(m) { if (!state.mine || !prefs.zones.length) return true; if (prefs.zones.includes(m.zone)) return true; return prefs.severeEverywhere && m.impact >= 4; }
 let db = null, user = null, sample = null, canWrite = false;
 let raw = [], meta = null, editing = null;
+let films = null; // { generatedAt, days: { "YYYY-MM-DD": [booking, ...] } }, City Centre film bookings
 
 const $ = (id) => document.getElementById(id);
 function h(tag, attrs, ...kids) {
@@ -537,7 +601,90 @@ const overlaps = (m, a, b) => m.ds && m.de && m.ds < b && m.de > a;
 // Ongoing = disruption lasting more than a week. These sit in the Ongoing strip instead of colouring every day.
 const isOngoing = (m) => !!(m.ds && m.de && (m.de - m.ds) > 7 * DAY);
 const isWorks = (m) => m.category === "roadworks";
-const worksPill = () => h("span", { class: "sev works-pill" }, h("i", { class: "works-stripe" }), "Roadworks");
+const ICON_SVG = {
+  clapper: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 9.2 19.9 4.5l.9 3.3L3.5 12.5z" fill="currentColor"/><path d="M6.6 8.1l2.6 3M11.2 6.9l2.6 3M15.8 5.6l2.6 3" stroke="var(--surface)" stroke-width="1.6"/><rect x="3" y="11.5" width="18" height="9.5" rx="1.2" fill="currentColor"/></svg>',
+  bollard: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7.5" y="2" width="9" height="17" rx="4.5" fill="#f4c300" stroke="#161616" stroke-width="1.4"/><rect x="7.5" y="6.2" width="9" height="3" fill="#161616"/><rect x="7.5" y="12.2" width="9" height="3" fill="#161616"/><rect x="4" y="19" width="16" height="3.2" rx="1" fill="#161616"/></svg>',
+  barrier: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M18 4v16M3.5 21h5M15.5 21h5" stroke="#7a8088" stroke-width="1.8" stroke-linecap="round"/><rect x="1.5" y="5" width="21" height="4.6" rx="0.6" fill="url(#rcStripe)" stroke="#c4510f" stroke-width="0.7"/><rect x="1.5" y="12.4" width="21" height="4.6" rx="0.6" fill="url(#rcStripe)" stroke="#c4510f" stroke-width="0.7"/></svg>'
+};
+function icon(name, cls) { const s = h("span", { class: cls || "ic-in" }); s.innerHTML = ICON_SVG[name]; return s; }
+const worksPill = () => h("span", { class: "sev plain" }, icon("bollard"), "Roadworks");
+const filmPill = () => h("span", { class: "sev plain" }, icon("clapper"), "Film shoot");
+
+/* ---------- film shoots (City Centre, from the City's film permit bookings) ---------- */
+const FILM_LONG_M = 100;   // a booking this long along a street may close it
+const FILM_BIG_M = 500;    // one booking this long (half a kilometre) makes the day "Low" on its own
+const filmRows = (k) => (films && films.days && films.days[k]) || [];
+const filmPermits = (k) => filmRows(k).filter(b => b.status === "permit");
+function filmLevel(k) {
+  const p = filmPermits(k);
+  if (!p.length) return 0;
+  return p.length >= 10 || p.some(b => (b.lengthM || 0) >= FILM_BIG_M) ? 2 : 1;
+}
+// Filming only counts when the City Centre is in view: My areas, the area filter, the type filter and search.
+function filmShown() {
+  if (state.mine && prefs.zones.length && !prefs.zones.includes("cbd")) return false;
+  if (state.zone && state.zone !== "cbd") return false;
+  if (state.cat !== "all" && state.cat !== "filming") return false;
+  const q = state.q.trim().toLowerCase();
+  return !q || "filming film shoots city centre".includes(q);
+}
+function shortCo(name) {
+  let s = (name || "").trim();
+  const ta = s.match(/t\/as\s+(.+)$/i); if (ta) s = ta[1];
+  s = s.replace(/\(?\bpty\)?\.?/ig, "").replace(/\b(ltd|limited|cc|rf)\b\.?/ig, "").replace(/\s{2,}/g, " ").trim().replace(/[,\-–]+$/, "").trim();
+  const letters = s.replace(/[^A-Za-z]/g, "");
+  if (letters && letters === letters.toUpperCase()) s = s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+  return s || name || "Production";
+}
+function prodType(p) {
+  const t = (p || "").trim().toLowerCase();
+  if (!t || t === "not applicable") return "Production";
+  if (t === "tv films and productions") return "TV production";
+  if (t === "tv series") return "TV series";
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+const hh = (n) => String(n).padStart(2, "0") + ":00";
+function hoursText(list) {
+  const hs = list.map(b => b.hours).filter(Boolean);
+  if (!hs.length) return "Hours not given";
+  const a = Math.min(...hs.map(x => x[0])), b = Math.max(...hs.map(x => x[1]));
+  return a === 0 && b === 24 ? "All day" : hh(a) + "–" + hh(b);
+}
+function streetSummary(list, max) {
+  const c = new Map();
+  for (const b of list) for (const s of b.streets || []) c.set(s, (c.get(s) || 0) + 1);
+  const names = [...c.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]);
+  if (!names.length) return "City Centre";
+  return names.length > max ? names.slice(0, max).join(", ") + " +" + (names.length - max) + " more" : names.join(", ");
+}
+function filmGroups(list) {
+  const g = new Map();
+  for (const b of list) { const key = b.company + "|" + b.production; if (!g.has(key)) g.set(key, []); g.get(key).push(b); }
+  return [...g.entries()].map(([key, l]) => ({ key, company: l[0].company, production: l[0].production, list: l })).sort((a, b) => b.list.length - a.list.length);
+}
+// One "Filming in the City Centre" line per day with permitted shoots, for the List view and the calendar day panel.
+function filmItems() {
+  if (!films || !films.days) return [];
+  return Object.keys(films.days).filter(k => filmPermits(k).length).map(k => {
+    const p = filmPermits(k), s = new Date(k + "T00:00:00+02:00"), e = new Date(s.getTime() + DAY - 1);
+    return { id: "film-" + k, film: true, k, title: "Filming in the City Centre", category: "filming", zone: "cbd", impact: filmLevel(k),
+      s, e, ds: s, de: e, allDay: true, venue: streetSummary(p, 3), permits: p.length, prods: filmGroups(p).length,
+      pending: filmRows(k).length - p.length, road: p.some(b => (b.lengthM || 0) >= FILM_LONG_M), closures: [], areas: [] };
+  });
+}
+function openFilmDay(k) { state.view = "film"; lsSet("rw.view2", "film"); state.filmDay = k; render(); const t = $("viewSeg"); if (t) t.scrollIntoView({ block: "start" }); }
+function filmCard(m) {
+  return h("article", { class: "ev", "data-l": m.impact, id: "ev-" + m.id },
+    h("button", { class: "ev-head", type: "button", onclick: () => openFilmDay(m.k) },
+      h("span", { class: "ev-time" }, hoursText(filmPermits(m.k)).replace("–", "–​")),
+      h("span", { class: "ev-main" },
+        h("span", { class: "ev-title" }, m.title),
+        h("span", { class: "ev-sub" }, m.permits + (m.permits === 1 ? " permitted location" : " permitted locations") + " · " + m.prods + (m.prods === 1 ? " production" : " productions") + " · ", h("b", null, m.venue)),
+        h("span", { class: "ev-tags" }, h("span", { class: "chip" }, "Filming"),
+          m.road ? h("span", { class: "chip rc" }, icon("barrier"), "Possible road closures") : null,
+          h("span", { class: "chip" }, "Open Film Shoots ›"))),
+      sevPill(m.impact)));
+}
 function renderOngoing(box, items) {
   if (!items.length) return;
   items = items.slice().sort((a, b) => (isWorks(b) - isWorks(a)) || b.impact - a.impact || a.de - b.de);
@@ -669,7 +816,8 @@ function matchesFilters(m, ignoreZone) {
 const VIEW_ICONS = {
   calendar: [["rect", { x: 3, y: 5, width: 18, height: 16, rx: 2 }], ["path", { d: "M3 10h18M8 3v4M16 3v4" }]],
   map: [["path", { d: "M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z" }], ["path", { d: "M9 4v14M15 6v14" }]],
-  list: [["path", { d: "M8 6h13M8 12h13M8 18h13" }], ["circle", { cx: 4, cy: 6, r: 1 }], ["circle", { cx: 4, cy: 12, r: 1 }], ["circle", { cx: 4, cy: 18, r: 1 }]]
+  list: [["path", { d: "M8 6h13M8 12h13M8 18h13" }], ["circle", { cx: 4, cy: 6, r: 1 }], ["circle", { cx: 4, cy: 12, r: 1 }], ["circle", { cx: 4, cy: 18, r: 1 }]],
+  film: [["path", { d: "M3 11h18v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z", "stroke-linejoin": "round" }], ["path", { d: "m3.3 8.4 16.4-4.5.8 3L4.1 11.4z", "stroke-linejoin": "round" }], ["path", { d: "m7.6 7.2 2.2 3M12.2 6l2.2 3" }]]
 };
 function viewIcon(v) {
   return sv("svg", { width: 20, height: 20, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "aria-hidden": "true" }, VIEW_ICONS[v].map(([t, a]) => sv(t, a)));
@@ -677,11 +825,14 @@ function viewIcon(v) {
 function renderList(all, now) {
   $("secList").hidden = !raw.length;
   const vs = $("viewSeg"); vs.replaceChildren();
-  for (const [v, l] of [["calendar", "Calendar"], ["map", "Map"], ["list", "List"]]) {
-    const b = h("button", { type: "button", role: "tab", "aria-selected": String(state.view === v), onclick: () => { state.view = v; lsSet("rw.view2", v); render(); } }, l);
+  for (const [v, l, s] of [["calendar", "Calendar", "Calendar"], ["map", "Map", "Map"], ["list", "List", "List"], ["film", "Film Shoots", "Filming"]]) {
+    const b = h("button", { type: "button", role: "tab", "aria-selected": String(state.view === v), "aria-label": l, onclick: () => { state.view = v; lsSet("rw.view2", v); render(); } },
+      h("span", { class: "long" }, l), h("span", { class: "short" }, s));
     b.prepend(viewIcon(v));
     vs.append(b);
   }
+  $("filters").hidden = state.view === "film";
+  if (state.view === "film") { $("list").hidden = true; $("cal").hidden = false; renderFilmView(now); return; }
   const isList = state.view === "list";
   const rs = $("rangeSeg"); rs.hidden = !isList; rs.replaceChildren();
   for (const [v, l] of [["7", "7 days"], ["30", "30 days"], ["90", "3 months"], ["all", "All upcoming"], ["past", "Past"]])
@@ -693,7 +844,7 @@ function renderList(all, now) {
   $("list").hidden = !isList; $("cal").hidden = isList;
   if (state.view === "calendar") { renderCalendar(all.filter(m => matchesFilters(m)), now); return; }
   if (state.view === "map") { renderMapView(all.filter(m => matchesFilters(m, true)), now); return; }
-  let list = all.filter(m => {
+  let list = all.concat(filmItems().filter(inInterest)).filter(m => {
     if (state.range === "past") { if (m.de.getTime() > now) return false; }
     else { if (m.de.getTime() <= now) return false; if (state.range !== "all" && m.ds.getTime() > now + Number(state.range) * DAY) return false; }
     return matchesFilters(m);
@@ -725,7 +876,7 @@ function renderList(all, now) {
       wrap = h("div", { class: "day" }, h("h3", null, label, sub ? h("small", null, sub) : null));
       box.append(wrap);
     }
-    wrap.append(eventCard(m));
+    wrap.append(m.film ? filmCard(m) : eventCard(m));
   }
 }
 function renderCalendar(list, now) {
@@ -757,32 +908,129 @@ function renderCalendar(list, now) {
   const grid = h("div", { class: "cal-grid" });
   for (const w of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(h("div", { class: "cal-wd" }, w));
   for (let i = 0; i < lead; i++) grid.append(h("div"));
+  const showFilm = filmShown();
+  const filmDays = new Map(showFilm ? filmItems().filter(f => f.k >= todayK && f.k.slice(0, 7) === state.month).map(f => [f.k, f]) : []);
   for (let d = 1; d <= days; d++) {
     const k = state.month + "-" + String(d).padStart(2, "0");
     const evs = byDay.get(k) || [];
-    const max = evs.reduce((a, m) => Math.max(a, m.impact), 0);
-    const label = fDayLong.format(new Date(k + "T12:00:00+02:00")) + (evs.length ? ", " + evs.length + (evs.length === 1 ? " event, " : " events, ") + LEVELS[max] : ", nothing listed") + (worksDays.has(k) ? ", roadworks ongoing" : "");
+    const film = filmDays.get(k);
+    const max = Math.max(evs.reduce((a, m) => Math.max(a, m.impact), 0), film ? film.impact : 0);
+    const label = fDayLong.format(new Date(k + "T12:00:00+02:00")) + (evs.length ? ", " + evs.length + (evs.length === 1 ? " event, " : " events, ") + LEVELS[max] : film ? ", " + LEVELS[max] : ", nothing listed") + (film ? ", film shoots" : "") + (worksDays.has(k) ? ", roadworks ongoing" : "");
     grid.append(h("button", { type: "button", class: "cal-day" + (k === todayK ? " today" : "") + (k < todayK ? " past" : ""), "data-l": max,
       "aria-pressed": String(state.sel === k), "aria-label": label, onclick: () => { state.sel = state.sel === k ? null : k; render(); } },
       h("span", { class: "cal-num" }, d),
       h("span", { class: "cal-evs" }, evs.slice(0, 4).map(m => h("span", { class: "cal-ev", "data-l": m.impact }, m.title)),
         evs.length > 4 ? h("span", { class: "cal-more" }, "+" + (evs.length - 4)) : null),
-      worksDays.has(k) ? h("i", { class: "cal-works works-stripe" }) : null));
+      film ? icon("clapper", "cal-ic film") : null,
+      worksDays.has(k) ? icon("bollard", "cal-ic works") : null));
   }
   box.append(h("div", { class: "cal-wrap" }, grid));
-  box.append(h("div", { class: "cal-legend" }, ...[0, 1, 2, 3, 4, 5].map(sevPill), worksPill()));
+  box.append(h("div", { class: "cal-legend" }, ...[0, 1, 2, 3, 4, 5].map(sevPill), filmPill(), worksPill()));
   const sel = state.sel && state.sel.slice(0, 7) === state.month ? state.sel : (todayK.slice(0, 7) === state.month ? todayK : null);
   if (sel) {
     const evs = byDay.get(sel) || [];
+    const film = filmDays.get(sel);
+    const sub = [evs.length ? evs.length + (evs.length === 1 ? " event" : " events") : null, film ? "film shoots" : null].filter(Boolean).join(" + ") || "Nothing listed";
     const wrap = h("div", { class: "day", style: "margin-top:18px" },
-      h("h3", null, sel === todayK ? "Today" : fDayLong.format(new Date(sel + "T12:00:00+02:00")), h("small", null, evs.length ? evs.length + (evs.length === 1 ? " event" : " events") : "Nothing listed")));
+      h("h3", null, sel === todayK ? "Today" : fDayLong.format(new Date(sel + "T12:00:00+02:00")), h("small", null, sub)));
     evs.forEach(m => wrap.append(eventCard(m)));
+    if (film) wrap.append(filmCard(film));
     box.append(wrap);
   } else box.append(h("p", { class: "count", style: "margin:14px 0 0" }, "Tap a day to see its events."));
   const total = new Set([...byDay.values()].flat().map(m => m.id)).size;
   const cnt = $("count"); cnt.replaceChildren(total + (total === 1 ? " event" : " events") + " in " + monthName + (ongMonth.length ? " plus " + ongMonth.length + " ongoing" : "") + (state.zone ? " in " + ZONES[state.zone] : ""));
   if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
   mineNote(cnt);
+}
+
+/* ---------- film shoots view ---------- */
+function renderFilmView(now) {
+  const host = $("cal"); host.replaceChildren();
+  const cnt = $("count"); cnt.replaceChildren();
+  const gen = films && toDate(films.generatedAt);
+  host.append(h("div", { class: "film-head" }, h("h3", null, "Film shoots, City Centre"),
+    h("span", null, "Next 10 days · City permit bookings" + (gen ? ", updated " + fStamp.format(gen) : ", updated every morning"))));
+  if (!films || !films.days) { host.append(h("div", { class: "notice" }, "Film shoot bookings aren't available yet. They're checked every morning.")); return; }
+  const days = mapDays(now), todayK = days[0];
+  if (!days.includes(state.filmDay)) state.filmDay = todayK;
+  const sel = state.filmDay;
+  const tabs = h("div", { class: "daytabs", role: "group", "aria-label": "Day" });
+  days.forEach((k, i) => {
+    const d = new Date(k + "T12:00:00+02:00"), have = !!films.days[k];
+    const p = filmPermits(k).length, q = filmRows(k).length - p;
+    tabs.append(h("button", { type: "button", class: "daytab", "data-l": filmLevel(k), "aria-pressed": String(sel === k), onclick: () => { state.filmDay = k; render(); } },
+      h("b", null, i === 0 ? "Today" : i === 1 ? "Tomorrow" : fWd.format(d)), h("span", null, fDayNum.format(d)),
+      have ? h("span", { class: "n" }, p + " permitted") : h("span", { class: "n" }, "No data"),
+      have ? h("span", null, q + " pending") : null));
+  });
+  host.append(tabs);
+
+  const rows = filmRows(sel), permits = rows.filter(b => b.status === "permit"), pend = rows.filter(b => b.status !== "permit");
+  const groups = filmGroups(permits), pGroups = filmGroups(pend);
+  const lvl = filmLevel(sel);
+  const dayName = sel === todayK ? "Today" : fDayLong.format(new Date(sel + "T12:00:00+02:00"));
+  const sum = h("p", { class: "film-sum" }, h("b", null, dayName + ": "));
+  if (!films.days[sel]) sum.append("The City's bookings for this day couldn't be loaded this morning.");
+  else if (!rows.length) sum.append("No film shoots booked in the City Centre.");
+  else {
+    sum.append(permits.length ? permits.length + (permits.length === 1 ? " permitted location" : " permitted locations") + " from " + groups.length + (groups.length === 1 ? " production" : " productions") : "No permitted shoots yet",
+      pend.length ? ", plus " + pend.length + " pending." : ".");
+    if (lvl) sum.append(" Rated ", sevPill(lvl), " for filming.");
+  }
+  host.append(sum);
+
+  const list = h("div", { class: "shoots" });
+  groups.forEach((g) => {
+    const key = sel + "|" + g.key, open = state.filmOpen.has(key);
+    const road = g.list.some(b => (b.lengthM || 0) >= FILM_LONG_M);
+    const toggle = () => { open ? state.filmOpen.delete(key) : state.filmOpen.add(key); render(); };
+    const art = h("article", { class: "shoot" + (open ? " open" : "") },
+      h("button", { class: "shoot-head", type: "button", "aria-expanded": String(open), onclick: toggle },
+        icon("clapper", "s-ic"),
+        h("span", { class: "s-main" },
+          h("span", { class: "s-co" }, shortCo(g.company)),
+          h("span", { class: "s-meta" }, prodType(g.production) + " · " + g.list.length + (g.list.length === 1 ? " location" : " locations") + " · " + hoursText(g.list)),
+          h("span", { class: "s-where" }, streetSummary(g.list, 4)),
+          h("span", { class: "s-tags" }, h("span", { class: "chip ok" }, "Permit"), road ? h("span", { class: "chip rc" }, icon("barrier"), "Possible road closures") : null)),
+        h("span", { class: "s-tog", "aria-hidden": "true" })));
+    if (open) {
+      const locs = g.list.slice().sort((a, b) => (b.lengthM || 0) - (a.lengthM || 0));
+      art.append(h("div", { class: "shoot-body" },
+        h("dl", { class: "facts" },
+          h("div", null, h("dt", null, "Production company"), h("dd", null, g.company || "Not given")),
+          h("div", null, h("dt", null, "Production"), h("dd", null, prodType(g.production))),
+          h("div", null, h("dt", null, "Status"), h("dd", null, "Permit issued")),
+          h("div", null, h("dt", null, "Hours"), h("dd", null, hoursText(g.list)))),
+        h("div", null, h("p", { class: "f-label" }, "Locations"),
+          h("ul", { class: "locs" }, locs.map(b => h("li", null,
+            h("span", { class: "lw" }, (b.streets || []).length ? b.streets.join(" & ") : "Street not identified"),
+            h("span", { class: "lm" }, [b.suburb, hoursText([b])].filter(Boolean).join(" · "),
+              (b.lengthM || 0) >= FILM_LONG_M ? [" · ", h("span", { class: "rc-t" }, icon("barrier"), "about " + b.lengthM + " m of street")] : null))))),
+        h("p", { class: "f-small" }, (locs.length === 1 ? "Booking " : "Bookings ") + locs.map(b => b.id).join(", ") + " · ",
+          h("a", { href: "https://web1.capetown.gov.za/web1/filmviewerjs/", target: "_blank", rel: "noopener" }, "See on the City's film map")),
+        road ? h("p", { class: "f-small" }, "“Possible road closures” means a booking runs " + FILM_LONG_M + " m or more along a street. The City's booking data doesn't say whether the road is actually closed.") : null));
+    }
+    list.append(art);
+  });
+  if (films.days[sel] && !groups.length && rows.length) list.append(h("div", { class: "notice" }, "No permitted shoots for this day yet."));
+  if (pGroups.length) {
+    const key = sel + "|pending", open = state.filmOpen.has(key);
+    const art = h("article", { class: "shoot pend" + (open ? " open" : "") },
+      h("button", { class: "shoot-head", type: "button", "aria-expanded": String(open), onclick: () => { open ? state.filmOpen.delete(key) : state.filmOpen.add(key); render(); } },
+        icon("clapper", "s-ic"),
+        h("span", { class: "s-main" },
+          h("span", { class: "s-co" }, "Pending: " + pend.length + (pend.length === 1 ? " location" : " locations")),
+          h("span", { class: "s-meta" }, pGroups.length + (pGroups.length === 1 ? " production" : " productions") + " · not yet permitted")),
+        h("span", { class: "s-tog", "aria-hidden": "true" })));
+    if (open) art.append(h("div", { class: "pend-list" }, pGroups.map(g => h("div", { class: "pend-row" },
+      h("b", null, shortCo(g.company)),
+      h("span", null, prodType(g.production) + " · " + g.list.length + (g.list.length === 1 ? " location" : " locations") + " · " + hoursText(g.list)),
+      h("span", null, streetSummary(g.list, 4)),
+      g.list.some(b => (b.lengthM || 0) >= FILM_LONG_M) ? h("span", { class: "rc-t" }, icon("barrier"), "Possible road closures") : null))));
+    list.append(art);
+  }
+  host.append(list);
+  host.append(h("p", { class: "map-note" }, "City Centre film shoots from the City of Cape Town's film permit bookings. Small handheld shoots are left out. Follow road signs and marshals on the day."));
 }
 
 /* ---------- map ---------- */
@@ -829,7 +1077,7 @@ function renderMapView(list, now) {
 
   const tabs = h("div", { class: "daytabs", role: "group", "aria-label": "Day shown on the map" });
   const tab = (k, top, sub, l, works) => h("button", { type: "button", class: "daytab", "data-l": l || 0, "aria-pressed": String(sel === k),
-    onclick: () => { state.mapDay = k; render(); } }, h("b", null, top), h("span", null, sub), works ? h("i", { class: "cal-works works-stripe" }) : null);
+    onclick: () => { state.mapDay = k; render(); } }, h("b", null, top), h("span", null, sub), works ? icon("bollard", "dt-ic") : null);
   days.forEach((k, i) => {
     const d = new Date(k + "T12:00:00+02:00"), evs = onDay(k);
     tabs.append(tab(k, i === 0 ? "Today" : i === 1 ? "Tomorrow" : fWd.format(d), fDayNum.format(d), worstOf(evs), worksOn(k)));
@@ -1262,6 +1510,16 @@ setInterval(() => { if (raw.length) render(); }, 5 * 60e3);
     (snap) => { raw = snap.docs.map(d => ({ id: d.id, data: d.data() || {} })); render(); },
     () => { $("status").hidden = false; $("status").textContent = "Lost the connection to the event list. Reload the page to reconnect."; }
   );
+  db.collection("films").onSnapshot((snap) => {
+    const days = {}; let gen = null;
+    for (const d of snap.docs) {
+      const x = d.data() || {};
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d.id) && Array.isArray(x.bookings)) days[d.id] = x.bookings;
+      if (x.generatedAt && (!gen || x.generatedAt > gen)) gen = x.generatedAt;
+    }
+    films = Object.keys(days).length ? { days, generatedAt: gen } : null;
+    if (raw.length) render();
+  }, () => {});
   db.doc("meta/discovery").onSnapshot((s) => { meta = s.exists ? s.data() : null; if (raw.length) renderFooter(); }, () => {});
 })();
 })();

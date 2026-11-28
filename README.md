@@ -7,16 +7,21 @@ Event road closures, traffic and crowd warnings for Cape Town and 80 km around i
 | Path | What it is |
 |---|---|
 | `events.json` | The public event list. Updated every morning by the daily check. The public page reads this file. |
+| `films.json` | City Centre film shoots (within 1.5 km of 14 Long Street) for the next 10 days, from the City's film permit bookings. Updated every morning by a GitHub job. |
 | `web/roadwatch.html` | The public page, ready to paste into an Elementor HTML widget on Obi's website. |
 | `app/claude-version.html` | Source of the Claude version of the app (where events are added and corrected). |
 | `tools/export_events.py` | Turns the app database export into `events.json`. |
 | `tools/build_public.py` | Builds `web/roadwatch.html` from `app/claude-version.html`. |
+| `tools/fetch_films.py` | Fetches the City's film permit bookings and street names, and writes `films.json`. |
+| `tools/films_to_db.py` | Splits `films.json` into one file per day for the Claude app's database. |
+| `.github/workflows/films.yml` | The GitHub job that runs `fetch_films.py` at about 03:15 every morning. |
 
 ## How data flows
 
 1. The daily check (a Claude scheduled task) finds events and writes them to the Claude app's database.
 2. It then exports the database with `tools/export_events.py` and commits `events.json` here.
 3. The public page loads `events.json` from this repository each time it opens, and every 30 minutes while open.
+4. Film shoots: at about 03:15 a GitHub job runs `tools/fetch_films.py` and commits `films.json` (Claude's cloud can't reach the City's servers, GitHub can). The public page reads it directly; the daily check copies it into the Claude app's database (collection `films`).
 
 Manual corrections made in the Claude version are applied in the export; dismissed and cancelled events are left out.
 
