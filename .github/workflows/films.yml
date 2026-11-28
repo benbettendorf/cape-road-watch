@@ -1,0 +1,36 @@
+name: Daily film shoots
+
+# Every morning at about 03:15 Cape Town time (01:15 UTC), before the 04:36 daily check:
+# fetch the next 10 days of City Centre film bookings and commit films.json.
+on:
+  schedule:
+    - cron: "15 1 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: films
+  cancel-in-progress: false
+
+jobs:
+  films:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch film bookings
+        run: python3 tools/fetch_films.py 10 films.json
+      - name: Commit films.json
+        run: |
+          git config user.name "Cape Road Watch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add films.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Film shoots $(TZ=Africa/Johannesburg date +%F)"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          exit 1
