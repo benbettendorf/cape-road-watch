@@ -170,6 +170,8 @@ section > h2 { font-family: var(--font-display); font-weight: 800; font-size: 0.
 .ev-time { font-family: var(--font-data); font-size: 0.85rem; font-weight: 600; padding-top: 2px; font-variant-numeric: tabular-nums; }
 .ev-main { min-width: 0; display: grid; gap: 3px; }
 .ev-title { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; line-height: 1.25; }
+.ev-title, .ev-sub, .alert p, .alert strong, .area b, .s-co, .lw { overflow-wrap: anywhere; }
+.ev-head, .alert, .area, .map-row, .shoot-head, .cal-day, .daytab, .ongo-head, .ongo-chip, .glance-row { white-space: normal; }
 .ev-sub { font-size: 0.88rem; color: var(--muted); }
 .ev-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
 .ev-body { border-top: 1px solid var(--line); padding: 14px; display: grid; gap: 14px; background: var(--surface-2); }
@@ -310,6 +312,23 @@ svg.map { display: block; width: 100%; height: auto; max-height: 72vh; }
 .sev.works-pill i { width: 18px; height: 10px; background: repeating-linear-gradient(-45deg, var(--works-a) 0 4px, var(--works-b) 4px 8px); }
 .m-works { fill: none; stroke: url(#worksPat); stroke-width: 7; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .wk-a { fill: var(--works-a); } .wk-b { fill: var(--works-b); }
+/* Today and tomorrow at a glance */
+.glance { display: grid; gap: 6px; }
+.glance-row { display: grid; grid-template-columns: 5.6rem 5.4rem minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; cursor: pointer; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-left: 6px solid var(--c, var(--line)); border-radius: 8px; padding: 8px 12px; }
+.glance-row:hover { border-color: var(--muted); border-left-color: var(--c, var(--muted)); }
+.glance-row .g-day { font-family: var(--font-display); font-weight: 800; font-size: 0.98rem; line-height: 1.15; }
+.glance-row .g-day small { display: block; font-family: var(--font-data); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+.glance-row .g-what { min-width: 0; font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; }
+.glance-row .g-what b { font-weight: 600; }
+.glance-row .g-ic { display: flex; gap: 4px; }
+.glance-row .g-ic .ic-in { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+  .glance-row { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 10px; padding: 8px 10px; }
+  .glance-row .g-day { display: flex; gap: 6px; align-items: baseline; }
+  .glance-row .g-day small { display: inline; }
+  .glance-row .g-what { grid-column: 1 / -1; }
+  .glance-row .g-ic { grid-column: 3; grid-row: 1; justify-self: end; }
+}
 /* Day icons: film clapper (bottom left), roadworks bollard (bottom right) */
 .cal-day { position: relative; padding-bottom: 22px; }
 .cal-ic { position: absolute; bottom: 4px; width: 16px; height: 16px; display: block; }
@@ -380,7 +399,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
     </div>
     <div class="hdr-actions">
       <button class="btn btn-band" id="areasBtn" type="button">My areas</button>
-      <button class="btn btn-sign" id="addBtn" type="button" hidden>+ Add event</button>
+      <!-- EDITOR START --><button class="btn btn-sign" id="addBtn" type="button" hidden>+ Add event</button><!-- EDITOR END -->
     </div>
   </div>
   <div class="log-pop" id="logPop" role="dialog" aria-label="What's new" hidden></div>
@@ -391,6 +410,8 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
     <div id="status" class="notice">Loading events…</div>
 
     <section id="secMine" hidden><div class="mine" id="mine"></div></section>
+
+    <section id="secGlance" hidden aria-label="Today and tomorrow"><div class="glance" id="glance"></div></section>
 
     <section id="secList" hidden>
       <div class="viewtabs" id="viewSeg" role="tablist" aria-label="View"></div>
@@ -423,6 +444,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
 <div class="wrap"><footer id="foot"></footer></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rcStripe" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f26a1b"/><rect width="2.4" height="5" fill="#ffffff"/></pattern></defs></svg>
 
+<!-- EDITOR START -->
 <dialog id="dlg" aria-labelledby="dlgTitle">
   <form class="sheet" id="form" novalidate>
     <h2 id="dlgTitle">Add event</h2>
@@ -466,6 +488,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
     </div>
   </form>
 </dialog>
+<!-- EDITOR END -->
 
 <dialog id="prefDlg" aria-labelledby="prefTitle">
   <form class="sheet" id="prefForm" novalidate>
@@ -507,7 +530,9 @@ const CHANGELOG = [
     "New Film Shoots tab: City-permitted film shoots in the City Centre for the next 10 days, with streets, times and possible road closures.",
     "A clapper on the calendar marks days with permitted film shoots in the City Centre, and busy filming days now count towards the day's colour.",
     "Roadworks are now marked with a small bollard on the calendar instead of a striped bar.",
-    "New Film shoots filter in the List."
+    "New Film shoots filter in the List.",
+    "Today and tomorrow at a glance at the top of the page. Tap one to open it in the calendar.",
+    "Long event names no longer get cut off on phones, search waits until you stop typing, and the page keeps your place for keyboard and screen reader users."
   ]],
   ["2026-11-27", [
     "Added this What's new list.",
@@ -730,10 +755,31 @@ function whenText(m) {
 function visibleEvents() {
   return raw.map(view).filter(m => (state.showHidden || !m.hidden) && m.status !== "cancelled" && m.s);
 }
+// Redrawing replaces the page's buttons, so remember which control had focus and put it back afterwards.
+function focusKey(el) {
+  if (!el || el === document.body || !el.closest || !el.closest("main")) return null;
+  if (!/^(BUTTON|A)$/.test(el.tagName)) return null;
+  return el.tagName + "." + (el.className || "").split(" ")[0] + "|" + (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 80);
+}
+function restoreFocus(key) {
+  if (!key) return;
+  const [sel, label] = [key.slice(0, key.indexOf("|")), key.slice(key.indexOf("|") + 1)];
+  const [tag, cls] = sel.split(".");
+  const els = [...document.querySelectorAll("main " + tag.toLowerCase() + (cls ? "." + CSS.escape(cls) : ""))];
+  const text = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 80);
+  const hit = els.find(el => text(el) === label) || els.find(el => text(el).slice(0, 24) === label.slice(0, 24));
+  if (hit) hit.focus({ preventScroll: true });
+}
 function render() {
+  const fk = focusKey(document.activeElement);
+  renderPage();
+  restoreFocus(fk);
+}
+function renderPage() {
   const now = Date.now();
   const all = visibleEvents().filter(inInterest);
   renderMine();
+  renderGlance(all, now);
   const upcoming = all.filter(m => m.de && m.de.getTime() > now);
 
   $("status").hidden = true;
@@ -941,6 +987,38 @@ function renderCalendar(list, now) {
   const cnt = $("count"); cnt.replaceChildren(total + (total === 1 ? " event" : " events") + " in " + monthName + (ongMonth.length ? " plus " + ongMonth.length + " ongoing" : "") + (state.zone ? " in " + ZONES[state.zone] : ""));
   if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
   mineNote(cnt);
+}
+
+/* ---------- today and tomorrow at a glance ---------- */
+// Follows My areas only (not the type, area or search filters), so it always answers "is my drive affected?"
+function renderGlance(all, now) {
+  const box = $("glance"); box.replaceChildren();
+  $("secGlance").hidden = !raw.length;
+  if (!raw.length) return;
+  const t0 = startOfDaySAST(new Date(now)).getTime();
+  const filmArea = !(state.mine && prefs.zones.length && !prefs.zones.includes("cbd"));
+  [0, 1].forEach((i) => {
+    const k = dayKey(new Date(t0 + i * DAY + 12 * HOUR));
+    const evs = all.filter(m => !isOngoing(m) && activeDays(m).includes(k) && (i > 0 || m.de.getTime() > now))
+      .sort((a, b) => b.impact - a.impact || a.ds - b.ds);
+    const film = filmArea && filmPermits(k).length ? filmLevel(k) : 0;
+    const works = all.some(m => isOngoing(m) && isWorks(m) && activeDays(m).includes(k));
+    const lvl = Math.max(evs.reduce((a, m) => Math.max(a, m.impact), 0), film);
+    const what = h("span", { class: "g-what" });
+    if (evs.length) {
+      what.append(h("b", null, evs.slice(0, 2).map(m => m.title).join(", ")));
+      if (evs.length > 2) what.append(" +" + (evs.length - 2) + " more");
+      if (film) what.append(" · film shoots");
+    } else if (film) what.append("Film shoots in the City Centre");
+    else what.append(i === 0 ? "Nothing else listed for the rest of today" : "Nothing listed");
+    const d = new Date(k + "T12:00:00+02:00");
+    box.append(h("button", { type: "button", class: "glance-row", "data-l": lvl,
+      "aria-label": (i === 0 ? "Today" : "Tomorrow") + ", " + LEVELS[lvl] + ": " + what.textContent + (works ? ", roadworks ongoing" : "") + ". Open in the calendar.",
+      onclick: () => { state.view = "calendar"; lsSet("rw.view2", "calendar"); state.month = k.slice(0, 7); state.sel = k; state.cat = "all"; state.zone = null; state.q = ""; $("q").value = ""; render(); const t = $("viewSeg"); if (t) t.scrollIntoView({ block: "start" }); } },
+      h("span", { class: "g-day" }, i === 0 ? "Today" : "Tomorrow", h("small", null, fDayShort.format(d))),
+      sevPill(lvl), what,
+      h("span", { class: "g-ic" }, film ? icon("clapper") : null, works ? icon("bollard") : null)));
+  });
 }
 
 /* ---------- film shoots view ---------- */
@@ -1320,6 +1398,7 @@ function renderFooter() {
   if (meta && meta.summary) f.append(h("br"), h("br"), "Last check: " + meta.summary);
 }
 
+/* EDITOR START: the editor is left out of the public page */
 /* ---------- editor ---------- */
 function fillSelect(sel, obj) { sel.replaceChildren(...Object.entries(obj).map(([v, l]) => h("option", { value: v }, l))); }
 function clRow(c = {}) {
@@ -1455,13 +1534,19 @@ async function aiFill() {
   } finally { $("aiBtn").disabled = false; }
 }
 
+/* EDITOR END */
 let toastT = null;
 function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const el = h("div", { class: "toast", role: "status" }, t); document.body.append(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3200); }
 
 /* ---------- boot ---------- */
+/* EDITOR START */
 fillSelect($("fCat"), CATS); fillSelect($("fZone"), ZONES);
-$("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
+/* EDITOR END */
+let qTimer = 0;
+$("q").addEventListener("input", (e) => { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { state.q = v; render(); }, 200); });
+/* EDITOR START */
 $("addBtn").addEventListener("click", () => openEditor(null));
+/* EDITOR END */
 $("areasBtn").addEventListener("click", () => openPrefs());
 (() => {
   const btn = $("logBtn"), pop = $("logPop");
@@ -1474,10 +1559,12 @@ $("areasBtn").addEventListener("click", () => openPrefs());
   document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) setOpen(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) setOpen(false); });
 })();
+/* EDITOR START */
 $("cancelBtn").addEventListener("click", () => { if (aiCtl) aiCtl.abort(); closeEditor(); });
 $("clAdd").addEventListener("click", () => $("clRows").append(clRow()));
 $("form").addEventListener("submit", save);
 $("aiBtn").addEventListener("click", aiFill);
+/* EDITOR END */
 $("prefForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const zones = [...$("zonePicks").querySelectorAll("input:checked")].map(i => i.value);

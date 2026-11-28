@@ -96,7 +96,8 @@ def main(src_path, out_path):
 #rw th, #rw td { border: 0; border-bottom: 1px solid var(--line); padding: 6px 8px; background: none; }
 #rw p { letter-spacing: normal; }
 #rw .brand h1, #rw section > h2, #rw .ongo-head, #rw .sev { text-transform: uppercase; }
-#rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; }
+#rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; white-space: normal; text-align: left; font-weight: inherit; transition: none; }
+#rw .viewtabs button, #rw .seg button, #rw .btn { text-align: center; }
 #rw .rw-credit { color: var(--muted); }
 body:has(#rw) { background: var(--bg); margin: 0; }
 """
@@ -107,6 +108,12 @@ body:has(#rw) { background: var(--bg); margin: 0; }
     s = rep(s, "\n<script>\n(() => {", "\n</div>\n\n<script>\n(() => {")
     s = rep(s, "<main>", '<main class="rw-main">')
     s = s.replace("#rw main {", "#rw .rw-main {").replace("#rw main > section", "#rw .rw-main > section")
+
+    # The editor (add, correct, dismiss, AI fill-in) only works in the Claude version: leave it out.
+    s, n1 = re.subn(r"/\* EDITOR START[^*]*\*/.*?/\* EDITOR END \*/\n?", "", s, flags=re.S)
+    s, n2 = re.subn(r"<!-- EDITOR START -->.*?<!-- EDITOR END -->\n?", "", s, flags=re.S)
+    if n1 != 4 or n2 != 2:
+        raise SystemExit(f"Expected 4 editor script blocks and 2 markup blocks, found {n1} and {n2}")
 
     # Wording for the public version
     s = rep(s, "Your choice is saved to your account, so it follows you to other devices.",

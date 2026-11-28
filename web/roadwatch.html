@@ -152,6 +152,8 @@
 #rw .ev-time { font-family: var(--font-data); font-size: 0.85rem; font-weight: 600; padding-top: 2px; font-variant-numeric: tabular-nums; }
 #rw .ev-main { min-width: 0; display: grid; gap: 3px; }
 #rw .ev-title { font-family: var(--font-display); font-weight: 800; font-size: 1.02rem; line-height: 1.25; }
+#rw .ev-title, #rw .ev-sub, #rw .alert p, #rw .alert strong, #rw .area b, #rw .s-co, #rw .lw { overflow-wrap: anywhere; }
+#rw .ev-head, #rw .alert, #rw .area, #rw .map-row, #rw .shoot-head, #rw .cal-day, #rw .daytab, #rw .ongo-head, #rw .ongo-chip, #rw .glance-row { white-space: normal; }
 #rw .ev-sub { font-size: 0.88rem; color: var(--muted); }
 #rw .ev-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
 #rw .ev-body { border-top: 1px solid var(--line); padding: 14px; display: grid; gap: 14px; background: var(--surface-2); }
@@ -294,6 +296,22 @@
 #rw .m-works { fill: none; stroke: url(#worksPat); stroke-width: 7; stroke-linejoin: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 #rw .wk-a { fill: var(--works-a); }
 #rw .wk-b { fill: var(--works-b); }
+#rw .glance { display: grid; gap: 6px; }
+#rw .glance-row { display: grid; grid-template-columns: 5.6rem 5.4rem minmax(0, 1fr) auto; gap: 10px; align-items: center; width: 100%; text-align: left; cursor: pointer; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-left: 6px solid var(--c, var(--line)); border-radius: 8px; padding: 8px 12px; }
+#rw .glance-row:hover { border-color: var(--muted); border-left-color: var(--c, var(--muted)); }
+#rw .glance-row .g-day { font-family: var(--font-display); font-weight: 800; font-size: 0.98rem; line-height: 1.15; }
+#rw .glance-row .g-day small { display: block; font-family: var(--font-data); font-weight: 400; font-size: 0.72rem; color: var(--muted); }
+#rw .glance-row .g-what { min-width: 0; font-size: 0.9rem; line-height: 1.3; overflow-wrap: anywhere; }
+#rw .glance-row .g-what b { font-weight: 600; }
+#rw .glance-row .g-ic { display: flex; gap: 4px; }
+#rw .glance-row .g-ic .ic-in { width: 16px; height: 16px; }
+@media (max-width: 560px) {
+#rw .glance-row { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: auto auto; gap: 4px 10px; padding: 8px 10px; }
+#rw .glance-row .g-day { display: flex; gap: 6px; align-items: baseline; }
+#rw .glance-row .g-day small { display: inline; }
+#rw .glance-row .g-what { grid-column: 1 / -1; }
+#rw .glance-row .g-ic { grid-column: 3; grid-row: 1; justify-self: end; }
+}
 #rw .cal-day { position: relative; padding-bottom: 22px; }
 #rw .cal-ic { position: absolute; bottom: 4px; width: 16px; height: 16px; display: block; }
 #rw .cal-ic.film { left: 4px; color: var(--fg); }
@@ -374,7 +392,8 @@
 #rw th, #rw td { border: 0; border-bottom: 1px solid var(--line); padding: 6px 8px; background: none; }
 #rw p { letter-spacing: normal; }
 #rw .brand h1, #rw section > h2, #rw .ongo-head, #rw .sev { text-transform: uppercase; }
-#rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; }
+#rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; white-space: normal; text-align: left; font-weight: inherit; transition: none; }
+#rw .viewtabs button, #rw .seg button, #rw .btn { text-align: center; }
 #rw .rw-credit { color: var(--muted); }
 body:has(#rw) { background: var(--bg); margin: 0; }
 
@@ -392,8 +411,7 @@ body:has(#rw) { background: var(--bg); margin: 0; }
     </div>
     <div class="hdr-actions">
       <button class="btn btn-band" id="areasBtn" type="button">My areas</button>
-      <button class="btn btn-sign" id="addBtn" type="button" hidden>+ Add event</button>
-    </div>
+          </div>
   </div>
   <div class="log-pop" id="logPop" role="dialog" aria-label="What's new" hidden></div>
 </header>
@@ -403,6 +421,8 @@ body:has(#rw) { background: var(--bg); margin: 0; }
     <div id="status" class="notice">Loading events…</div>
 
     <section id="secMine" hidden><div class="mine" id="mine"></div></section>
+
+    <section id="secGlance" hidden aria-label="Today and tomorrow"><div class="glance" id="glance"></div></section>
 
     <section id="secList" hidden>
       <div class="viewtabs" id="viewSeg" role="tablist" aria-label="View"></div>
@@ -435,49 +455,6 @@ body:has(#rw) { background: var(--bg); margin: 0; }
 <div class="wrap"><footer id="foot"></footer></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rcStripe" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f26a1b"/><rect width="2.4" height="5" fill="#ffffff"/></pattern></defs></svg>
 
-<dialog id="dlg" aria-labelledby="dlgTitle">
-  <form class="sheet" id="form" novalidate>
-    <h2 id="dlgTitle">Add event</h2>
-    <div class="ai" id="aiBox" hidden>
-      <label class="f" for="aiText">Paste an article or notice
-        <span class="hint">Claude reads it and fills in the form below. Check the result before saving.</span>
-        <textarea id="aiText" rows="4" placeholder="Paste a City media release, news article or event page text"></textarea>
-      </label>
-      <div class="actions"><button class="btn" type="button" id="aiBtn">Fill in from text</button><span class="msg" id="aiMsg" aria-live="polite"></span></div>
-    </div>
-    <label class="f" for="fTitle">Event name<input id="fTitle" required></label>
-    <div class="grid2">
-      <label class="f" for="fCat">Type<select id="fCat"></select></label>
-      <label class="f" for="fZone">Area<select id="fZone"></select></label>
-    </div>
-    <label class="f" for="fVenue">Venue or route<input id="fVenue"></label>
-    <div class="grid2">
-      <label class="f" for="fStart">Starts<input id="fStart" type="datetime-local"></label>
-      <label class="f" for="fEnd">Ends<input id="fEnd" type="datetime-local"></label>
-      <label class="f" for="fDStart">Disruption from <span class="hint">e.g. closures from 06:00</span><input id="fDStart" type="datetime-local"></label>
-      <label class="f" for="fDEnd">Disruption until<input id="fDEnd" type="datetime-local"></label>
-    </div>
-    <div class="grid2">
-      <label class="f" for="fImpact">Disruption level<select id="fImpact"><option value="1">Minor or possible</option><option value="2">Low</option><option value="3">Medium</option><option value="4">High</option><option value="5">Extreme</option></select></label>
-      <label class="f" for="fCrowd">Expected crowd<input id="fCrowd" type="number" min="0" step="500" placeholder="Leave blank if unknown"></label>
-    </div>
-    <label class="f" for="fAreas">Suburbs affected <span class="hint">Comma separated</span><input id="fAreas"></label>
-    <label class="f" for="fNote">Time notes <span class="hint">Kick-off, gates open, waiting periods</span><input id="fNote"></label>
-    <label class="f" for="fAdvice">Advice for drivers<textarea id="fAdvice" rows="2"></textarea></label>
-    <div>
-      <div class="f" style="font-size:.85rem;font-weight:600;margin-bottom:6px">Road closures</div>
-      <div id="clRows" style="display:grid;gap:6px"></div>
-      <button class="btn btn-quiet" type="button" id="clAdd" style="margin-top:6px">+ Add road</button>
-    </div>
-    <label class="f" for="fTransport">Transport <span class="hint">One per line</span><textarea id="fTransport" rows="2"></textarea></label>
-    <label class="f" for="fSource">Source link<input id="fSource" type="url" placeholder="https://"></label>
-    <div class="msg" id="formMsg" aria-live="polite"></div>
-    <div class="actions">
-      <button class="btn btn-sign" type="submit" id="saveBtn">Save</button>
-      <button class="btn btn-quiet" type="button" id="cancelBtn">Cancel</button>
-    </div>
-  </form>
-</dialog>
 
 <dialog id="prefDlg" aria-labelledby="prefTitle">
   <form class="sheet" id="prefForm" novalidate>
@@ -521,7 +498,9 @@ const CHANGELOG = [
     "New Film Shoots tab: City-permitted film shoots in the City Centre for the next 10 days, with streets, times and possible road closures.",
     "A clapper on the calendar marks days with permitted film shoots in the City Centre, and busy filming days now count towards the day's colour.",
     "Roadworks are now marked with a small bollard on the calendar instead of a striped bar.",
-    "New Film shoots filter in the List."
+    "New Film shoots filter in the List.",
+    "Today and tomorrow at a glance at the top of the page. Tap one to open it in the calendar.",
+    "Long event names no longer get cut off on phones, search waits until you stop typing, and the page keeps your place for keyboard and screen reader users."
   ]],
   ["2026-11-27", [
     "Added this What's new list.",
@@ -743,10 +722,31 @@ function whenText(m) {
 function visibleEvents() {
   return raw.map(view).filter(m => (state.showHidden || !m.hidden) && m.status !== "cancelled" && m.s);
 }
+// Redrawing replaces the page's buttons, so remember which control had focus and put it back afterwards.
+function focusKey(el) {
+  if (!el || el === document.body || !el.closest || !el.closest("main")) return null;
+  if (!/^(BUTTON|A)$/.test(el.tagName)) return null;
+  return el.tagName + "." + (el.className || "").split(" ")[0] + "|" + (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 80);
+}
+function restoreFocus(key) {
+  if (!key) return;
+  const [sel, label] = [key.slice(0, key.indexOf("|")), key.slice(key.indexOf("|") + 1)];
+  const [tag, cls] = sel.split(".");
+  const els = [...document.querySelectorAll("main " + tag.toLowerCase() + (cls ? "." + CSS.escape(cls) : ""))];
+  const text = (el) => (el.getAttribute("aria-label") || el.textContent || "").trim().slice(0, 80);
+  const hit = els.find(el => text(el) === label) || els.find(el => text(el).slice(0, 24) === label.slice(0, 24));
+  if (hit) hit.focus({ preventScroll: true });
+}
 function render() {
+  const fk = focusKey(document.activeElement);
+  renderPage();
+  restoreFocus(fk);
+}
+function renderPage() {
   const now = Date.now();
   const all = visibleEvents().filter(inInterest);
   renderMine();
+  renderGlance(all, now);
   const upcoming = all.filter(m => m.de && m.de.getTime() > now);
 
   $("status").hidden = true;
@@ -954,6 +954,38 @@ function renderCalendar(list, now) {
   const cnt = $("count"); cnt.replaceChildren(total + (total === 1 ? " event" : " events") + " in " + monthName + (ongMonth.length ? " plus " + ongMonth.length + " ongoing" : "") + (state.zone ? " in " + ZONES[state.zone] : ""));
   if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
   mineNote(cnt);
+}
+
+/* ---------- today and tomorrow at a glance ---------- */
+// Follows My areas only (not the type, area or search filters), so it always answers "is my drive affected?"
+function renderGlance(all, now) {
+  const box = $("glance"); box.replaceChildren();
+  $("secGlance").hidden = !raw.length;
+  if (!raw.length) return;
+  const t0 = startOfDaySAST(new Date(now)).getTime();
+  const filmArea = !(state.mine && prefs.zones.length && !prefs.zones.includes("cbd"));
+  [0, 1].forEach((i) => {
+    const k = dayKey(new Date(t0 + i * DAY + 12 * HOUR));
+    const evs = all.filter(m => !isOngoing(m) && activeDays(m).includes(k) && (i > 0 || m.de.getTime() > now))
+      .sort((a, b) => b.impact - a.impact || a.ds - b.ds);
+    const film = filmArea && filmPermits(k).length ? filmLevel(k) : 0;
+    const works = all.some(m => isOngoing(m) && isWorks(m) && activeDays(m).includes(k));
+    const lvl = Math.max(evs.reduce((a, m) => Math.max(a, m.impact), 0), film);
+    const what = h("span", { class: "g-what" });
+    if (evs.length) {
+      what.append(h("b", null, evs.slice(0, 2).map(m => m.title).join(", ")));
+      if (evs.length > 2) what.append(" +" + (evs.length - 2) + " more");
+      if (film) what.append(" · film shoots");
+    } else if (film) what.append("Film shoots in the City Centre");
+    else what.append(i === 0 ? "Nothing else listed for the rest of today" : "Nothing listed");
+    const d = new Date(k + "T12:00:00+02:00");
+    box.append(h("button", { type: "button", class: "glance-row", "data-l": lvl,
+      "aria-label": (i === 0 ? "Today" : "Tomorrow") + ", " + LEVELS[lvl] + ": " + what.textContent + (works ? ", roadworks ongoing" : "") + ". Open in the calendar.",
+      onclick: () => { state.view = "calendar"; lsSet("rw.view2", "calendar"); state.month = k.slice(0, 7); state.sel = k; state.cat = "all"; state.zone = null; state.q = ""; $("q").value = ""; render(); const t = $("viewSeg"); if (t) t.scrollIntoView({ block: "start" }); } },
+      h("span", { class: "g-day" }, i === 0 ? "Today" : "Tomorrow", h("small", null, fDayShort.format(d))),
+      sevPill(lvl), what,
+      h("span", { class: "g-ic" }, film ? icon("clapper") : null, works ? icon("bollard") : null)));
+  });
 }
 
 /* ---------- film shoots view ---------- */
@@ -1333,148 +1365,12 @@ function renderFooter() {
   if (meta && meta.summary) f.append(h("br"), h("br"), "Last check: " + meta.summary);
 }
 
-/* ---------- editor ---------- */
-function fillSelect(sel, obj) { sel.replaceChildren(...Object.entries(obj).map(([v, l]) => h("option", { value: v }, l))); }
-function clRow(c = {}) {
-  const row = h("div", { class: "cl-row" },
-    h("input", { "aria-label": "Road", placeholder: "Road", value: c.road || "", "data-k": "road" }),
-    h("input", { "aria-label": "Section", placeholder: "Between… (optional)", value: c.section || "", "data-k": "section" }),
-    h("input", { "aria-label": "Closed from", type: "datetime-local", value: toLocalInput(c.from), "data-k": "from" }),
-    h("input", { "aria-label": "Closed until", type: "datetime-local", value: toLocalInput(c.to), "data-k": "to" }),
-    (() => { const s = h("select", { "aria-label": "Closure type", "data-k": "kind" }, h("option", { value: "full" }, "Closed"), h("option", { value: "partial" }, "Partial"), h("option", { value: "restricted" }, "Restricted")); s.value = c.kind || "full"; return s; })(),
-    h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Remove road", onclick: () => row.remove() }, "×"));
-  return row;
-}
-function openEditor(m) {
-  editing = m || null;
-  $("dlgTitle").textContent = m ? (m.origin === "manual" ? "Edit event" : "Correct details") : "Add event";
-  $("aiBox").hidden = !sample || !!m;
-  $("aiMsg").textContent = ""; $("aiText").value = ""; $("formMsg").textContent = ""; $("formMsg").className = "msg";
-  setForm(m || { category: "festival", zone: "cbd", impact: 2 });
-  const d = $("dlg"); if (typeof d.showModal === "function") d.showModal(); else d.setAttribute("open", "");
-  $("fTitle").focus();
-}
-function setForm(m) {
-  $("fTitle").value = m.title || ""; $("fCat").value = CATS[m.category] ? m.category : "festival"; $("fZone").value = ZONES[m.zone] ? m.zone : "cbd";
-  $("fVenue").value = m.venue || ""; $("fStart").value = toLocalInput(m.start); $("fEnd").value = toLocalInput(m.end);
-  $("fDStart").value = toLocalInput(m.disruptStart); $("fDEnd").value = toLocalInput(m.disruptEnd);
-  $("fImpact").value = String(Math.min(5, Math.max(1, Number(m.impact) || 2))); $("fCrowd").value = m.crowd || "";
-  $("fAreas").value = (m.areas || []).join(", "); $("fNote").value = m.dateNote || ""; $("fAdvice").value = m.advice || "";
-  $("fTransport").value = (m.transport || []).join("\n");
-  $("fSource").value = ((m.sources || []).find(s => s.name === "Added by you") || {}).url || "";
-  $("clRows").replaceChildren(...(m.closures || []).map(clRow));
-}
-function readForm() {
-  const closures = [...$("clRows").children].map(r => {
-    const o = {}; r.querySelectorAll("[data-k]").forEach(i => { o[i.dataset.k] = i.value.trim(); });
-    return { road: o.road, section: o.section || "", from: fromLocalInput(o.from), to: fromLocalInput(o.to), kind: o.kind || "full" };
-  }).filter(c => c.road);
-  const crowd = Number($("fCrowd").value);
-  return {
-    title: $("fTitle").value.trim(), category: $("fCat").value, zone: $("fZone").value, venue: $("fVenue").value.trim(),
-    start: fromLocalInput($("fStart").value), end: fromLocalInput($("fEnd").value),
-    disruptStart: fromLocalInput($("fDStart").value), disruptEnd: fromLocalInput($("fDEnd").value),
-    impact: Number($("fImpact").value), crowd: crowd > 0 ? crowd : null,
-    areas: $("fAreas").value.split(",").map(s => s.trim()).filter(Boolean), dateNote: $("fNote").value.trim(),
-    advice: $("fAdvice").value.trim(), transport: $("fTransport").value.split("\n").map(s => s.trim()).filter(Boolean),
-    closures, allDay: false
-  };
-}
-function slug(s) { return (s || "event").toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "event"; }
-async function save(e) {
-  e.preventDefault();
-  const f = readForm(); const msg = $("formMsg");
-  if (!f.title) { msg.className = "msg err"; msg.textContent = "Give the event a name."; $("fTitle").focus(); return; }
-  if (!f.start) { msg.className = "msg err"; msg.textContent = "Add a start date and time."; $("fStart").focus(); return; }
-  if (f.end && toDate(f.end) < toDate(f.start)) { msg.className = "msg err"; msg.textContent = "The end is before the start. Check the dates."; $("fEnd").focus(); return; }
-  const src = $("fSource").value.trim();
-  $("saveBtn").disabled = true; msg.className = "msg"; msg.textContent = "Saving…";
-  const stamp = new Date().toISOString();
-  try {
-    if (!editing) {
-      const id = slug(f.title) + "-" + (f.start || "").slice(0, 10);
-      const doc = { ...f, origin: "manual", status: "confirmed", closuresStatus: f.closures.length ? "official" : "none",
-        sources: src ? [{ name: "Added by you", url: src }] : [], updatedAt: stamp, updatedBy: "person" };
-      await db.collection("events").doc(id).set(doc);
-      toast("Event added");
-    } else if (editing.origin === "manual") {
-      const base = { ...editing._base, ...f, closuresStatus: f.closures.length ? "official" : "none", updatedAt: stamp, updatedBy: "person" };
-      const others = (base.sources || []).filter(s => s.name !== "Added by you");
-      base.sources = src ? [...others, { name: "Added by you", url: src }] : others;
-      await db.collection("events").doc(editing.id).set(base);
-      toast("Changes saved");
-    } else {
-      const base = editing._base; const prev = base.override || {}; const ov = {};
-      for (const [k, v] of Object.entries(f)) {
-        if (k === "allDay") continue;
-        const b = base[k] ?? (Array.isArray(v) ? [] : (typeof v === "string" ? "" : null));
-        if (JSON.stringify(v ?? null) !== JSON.stringify(b ?? null)) ov[k] = v;
-      }
-      if (ov.start && base.allDay) ov.allDay = false;
-      if (prev.hidden) ov.hidden = true;
-      await db.collection("events").doc(editing.id).set({ ...base, override: Object.keys(ov).length ? ov : null, updatedAt: stamp });
-      toast(Object.keys(ov).length ? "Corrections saved. They stay in place when sources are rechecked." : "No changes");
-    }
-    closeEditor();
-  } catch (err) {
-    msg.className = "msg err";
-    msg.textContent = err && err.code === "invalid_argument" ? "You don't have permission to change events on this page." : "Couldn't save. Check your connection and try again.";
-  } finally { $("saveBtn").disabled = false; }
-}
-async function resetOverride(m) {
-  const base = { ...m._base }; const keepHidden = base.override && base.override.hidden;
-  base.override = keepHidden ? { hidden: true } : null; base.updatedAt = new Date().toISOString();
-  try { await db.collection("events").doc(m.id).set(base); toast("Back to the source details"); } catch { toast("Couldn't undo. Try again."); }
-}
-async function setHidden(m, hidden) {
-  const base = { ...m._base }; const ov = { ...(base.override || {}) };
-  if (hidden) ov.hidden = true; else delete ov.hidden;
-  base.override = Object.keys(ov).length ? ov : null; base.updatedAt = new Date().toISOString();
-  try { await db.collection("events").doc(m.id).set(base); toast(hidden ? "Dismissed. It won't be shown unless you choose to see dismissed events." : "Restored"); } catch { toast("Couldn't update. Try again."); }
-}
-async function removeEvent(m) {
-  try { await db.collection("events").doc(m.id).delete(); state.open.delete(m.id); toast("Event deleted"); } catch { toast("Couldn't delete. Try again."); }
-}
-function closeEditor() { const d = $("dlg"); if (typeof d.close === "function") d.close(); else d.removeAttribute("open"); editing = null; }
-
-let aiCtl = null;
-async function aiFill() {
-  const text = $("aiText").value.trim(); const msg = $("aiMsg");
-  if (!text) { msg.className = "msg err"; msg.textContent = "Paste some text first."; return; }
-  aiCtl = new AbortController(); $("aiBtn").disabled = true; msg.className = "msg"; msg.textContent = "Reading…";
-  const today = dayKey(new Date());
-  const prompt = "You extract one traffic-affecting event in or near Cape Town, South Africa for a road-closure warning app. Today is " + today + ". All times are South African time (UTC+02:00).\n\n" +
-    "Reply with only one JSON object with these keys:\n" +
-    "title (string), category (one of: " + Object.keys(CATS).join(", ") + "), zone (one of: " + Object.entries(ZONES).map(([k, v]) => k + " = " + v).join("; ") + "), " +
-    "venue (string), start and end (ISO 8601 like 2026-11-29T16:00:00+02:00, or null), disruptStart and disruptEnd (when road impact starts and ends, or null), " +
-    "impact (1 minor or only possible disruption; 2 low: busy roads and parking near a venue; 3 medium: road closures around a venue or weekday peak-hour congestion; 4 high: sell-out stadium events, big street events or main-road closures; 5 extreme: route closures across large parts of the city, like the Cycle Tour), crowd (number or null, only if stated), areas (array of suburb names), dateNote (string: kick-off, gates, other times), " +
-    "advice (one or two plain sentences telling drivers what to expect and do, describing the disruption only, never the cause or politics), transport (array of strings), " +
-    "closures (array of {road, section, from, to, kind} where kind is full, partial or restricted and from/to are ISO times or null).\n" +
-    "Use null or empty arrays for anything the text does not say. Do not invent road names or times.\n\nText:\n" + text.slice(0, 20000);
-  try {
-    const r = await sample.json(prompt, { signal: aiCtl.signal });
-    if (!r || typeof r !== "object") throw { code: "invalid_json" };
-    const cur = readForm();
-    setForm({ ...cur, ...Object.fromEntries(Object.entries(r).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length) && v !== "")), sources: [] });
-    msg.textContent = "Filled in. Check the details, then save.";
-  } catch (e) {
-    msg.className = "msg err";
-    const c = e && e.code;
-    msg.textContent = c === "not_granted" || c === "sampling_disabled" ? "Claude isn't allowed on this page for your account. Fill in the form by hand." :
-      c === "rate_limited" ? "Too many requests just now. Try again in a minute." :
-      c === "invalid_json" ? "Couldn't pick out the event details. Try pasting a shorter piece of text." :
-      c === "cancelled" ? "" : "Couldn't read that just now. Try again, or fill in the form by hand.";
-    if (c === "not_granted" || c === "sampling_disabled") $("aiBox").hidden = true;
-  } finally { $("aiBtn").disabled = false; }
-}
-
 let toastT = null;
 function toast(t) { document.querySelectorAll(".toast").forEach(x => x.remove()); const el = h("div", { class: "toast", role: "status" }, t); document.getElementById("rw").append(el); clearTimeout(toastT); toastT = setTimeout(() => el.remove(), 3200); }
 
 /* ---------- boot ---------- */
-fillSelect($("fCat"), CATS); fillSelect($("fZone"), ZONES);
-$("q").addEventListener("input", (e) => { state.q = e.target.value; render(); });
-$("addBtn").addEventListener("click", () => openEditor(null));
+let qTimer = 0;
+$("q").addEventListener("input", (e) => { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { state.q = v; render(); }, 200); });
 $("areasBtn").addEventListener("click", () => openPrefs());
 (() => {
   const btn = $("logBtn"), pop = $("logPop");
@@ -1487,10 +1383,6 @@ $("areasBtn").addEventListener("click", () => openPrefs());
   document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) setOpen(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) setOpen(false); });
 })();
-$("cancelBtn").addEventListener("click", () => { if (aiCtl) aiCtl.abort(); closeEditor(); });
-$("clAdd").addEventListener("click", () => $("clRows").append(clRow()));
-$("form").addEventListener("submit", save);
-$("aiBtn").addEventListener("click", aiFill);
 $("prefForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const zones = [...$("zonePicks").querySelectorAll("input:checked")].map(i => i.value);
