@@ -1,11 +1,17 @@
 name: Daily film shoots
 
-# Every morning at about 03:15 Cape Town time (01:15 UTC), before the 04:36 daily check:
+# Every morning at about 03:15 Cape Town time (01:15 UTC), before the 04:36 daily check
+# (and whenever this job or the fetcher changes):
 # fetch the next 10 days of City Centre film bookings and commit films.json.
 on:
   schedule:
     - cron: "15 1 * * *"
   workflow_dispatch:
+  push:  # also refresh straight away when the job or the fetcher changes
+    branches: [main]
+    paths:
+      - ".github/workflows/films.yml"
+      - "tools/fetch_films.py"
 
 permissions:
   contents: write
