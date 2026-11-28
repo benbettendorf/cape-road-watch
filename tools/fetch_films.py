@@ -9,6 +9,9 @@ Usage: python3 tools/fetch_films.py DAYS [OUTPUT_JSON]
   DAYS         number of days to fetch, starting today (Cape Town time)
   OUTPUT_JSON  optional; without it, only a summary is printed
 
+Only bookings within RADIUS_M of CENTRE (Obi, 14 Long Street) are kept: a booking
+counts if any corner of its outline is inside the circle.
+
 The officer name the service returns is never kept.
 """
 import json
@@ -23,6 +26,15 @@ URL = "https://web1.capetown.gov.za/web1/filmviewerjs/FilmPermittingService.svc/
 SAST = timezone(timedelta(hours=2))
 TYPES = {1: "None", 2: "Firm", 3: "Standby", 4: "Pencil", 5: "Event"}
 STATUSES = {1: "None", 2: "Approved", 3: "Pending", 4: "Cancelled", 5: "Rejected", 6: "Permit"}
+CENTRE = (-33.919612, 18.42201)  # Obi, 14 Long Street
+RADIUS_M = 1500
+
+
+def distance_m(a, b):
+    r = math.pi / 180
+    h = (math.sin((b[0] - a[0]) * r / 2) ** 2
+         + math.cos(a[0] * r) * math.cos(b[0] * r) * math.sin((b[1] - a[1]) * r / 2) ** 2)
+    return 2 * 6371000 * math.asin(math.sqrt(h))
 
 
 def to_latlng(x, y):
@@ -81,6 +93,7 @@ def simplify(b, day):
         "hours": [hrs[0], hrs[-1] + 1] if hrs else None,
         "lat": lat,
         "lng": lng,
+        "distanceM": round(min(distance_m(CENTRE, p) for p in ring)) if ring else None,
         "ring": ring,
     }
 
@@ -98,10 +111,11 @@ def main(days, out_path=None):
             print(f"{day}: FAILED after {time.time() - t0:.0f}s: {type(e).__name__}: {e}")
             continue
         day_rows = [simplify(b, day) for b in raw]
-        rows.extend(day_rows)
-        status = Counter(r["status"] for r in day_rows)
-        print(f"{day}: {len(day_rows)} locations in {time.time() - t0:.0f}s; "
-              f"{dict(status)}; micro {sum(r['micro'] for r in day_rows)}")
+        near = [r for r in day_rows if r["distanceM"] is not None and r["distanceM"] <= RADIUS_M]
+        rows.extend(near)
+        status = Counter(r["status"] for r in near)
+        print(f"{day}: {len(near)} of {len(day_rows)} locations within {RADIUS_M} m of Obi "
+              f"({time.time() - t0:.0f}s); {dict(status)}; micro {sum(r['micro'] for r in near)}")
     if out_path:
         with open(out_path, "w", encoding="utf-8") as f:
             json.dump({"generatedAt": datetime.now(SAST).isoformat(timespec="seconds"), "bookings": rows},
