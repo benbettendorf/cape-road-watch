@@ -514,19 +514,22 @@ const ZONES = {
   westcoast: "Blouberg & West Coast", helderberg: "Helderberg", winelands: "Winelands", regional: "Routes into town"
 };
 const CATS = {
-  stadium: "Stadium", venue: "Venue", race: "Race or ride", festival: "Festival", government: "Government",
+  sport: "Sport", concert: "Concert or show", race: "Race or ride", festival: "Festival", government: "Government",
   conference: "Conference", outoftown: "Out of town", filming: "Filming", surge: "Crowds", protest: "Protest",
   strike: "Strike", roadworks: "Roadworks"
 };
+// Older events used "stadium" and "venue" (the place, not the kind of event). Still shown correctly.
+const CAT_LABELS = { ...CATS, stadium: "Sport", venue: "Event" };
 const CAT_GROUPS = [
-  ["all", "All"], ["sport", "Sport", ["stadium", "venue"]], ["race", "Races", ["race"]],
-  ["festival", "Festivals & shows", ["festival", "outoftown"]], ["conference", "Conferences", ["conference"]],
+  ["all", "All"], ["sport", "Sport", ["sport", "stadium"]], ["race", "Races", ["race"]],
+  ["festival", "Festivals & shows", ["festival", "concert", "outoftown", "venue"]], ["conference", "Conferences", ["conference"]],
   ["civic", "Protests & government", ["protest", "strike", "government"]], ["roadworks", "Roadworks", ["roadworks", "surge"]],
   ["filming", "Film shoots", ["filming"]]
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
   ["2026-12-01", [
+    "Sport and concerts are now separate: the Sport filter shows matches and race days only, and concerts and shows are under Festivals & shows.",
     "Cape Road Watch has its own address, caperoadwatch.co.za, and can be added to your phone's home screen like an app. It also works offline with the last events it loaded.",
     "Share any event to WhatsApp or a message, and get directions to venues.",
     "Choose a yellow or dark icon before adding the app to your home screen (at the bottom of the page).",
@@ -1317,7 +1320,7 @@ function eventCard(m) {
     h("span", { class: "ev-main" },
       h("span", { class: "ev-title" }, m.title),
       h("span", { class: "ev-sub" }, [m.venue, ZONES[m.zone]].filter(Boolean).join(" · ")),
-      h("span", { class: "ev-tags" }, h("span", { class: "chip" }, CATS[m.category] || "Event"), statusChip(m),
+      h("span", { class: "ev-tags" }, h("span", { class: "chip" }, CAT_LABELS[m.category] || "Event"), statusChip(m),
         m._corrected ? h("span", { class: "chip you" }, "Corrected by you") : null,
         m.hidden ? h("span", { class: "chip" }, "Dismissed") : null,
         (m.closures || []).length ? h("span", { class: "chip" }, m.closures.length + (m.closures.length === 1 ? " road closed" : " roads closed")) : null)),
@@ -1451,7 +1454,7 @@ function openEditor(m) {
   $("fTitle").focus();
 }
 function setForm(m) {
-  $("fTitle").value = m.title || ""; $("fCat").value = CATS[m.category] ? m.category : "festival"; $("fZone").value = ZONES[m.zone] ? m.zone : "cbd";
+  $("fTitle").value = m.title || ""; $("fCat").value = CATS[m.category] ? m.category : ({ stadium: "sport", venue: "concert" })[m.category] || "festival"; $("fZone").value = ZONES[m.zone] ? m.zone : "cbd";
   $("fVenue").value = m.venue || ""; $("fStart").value = toLocalInput(m.start); $("fEnd").value = toLocalInput(m.end);
   $("fDStart").value = toLocalInput(m.disruptStart); $("fDEnd").value = toLocalInput(m.disruptEnd);
   $("fImpact").value = String(Math.min(5, Math.max(1, Number(m.impact) || 2))); $("fCrowd").value = m.crowd || "";
