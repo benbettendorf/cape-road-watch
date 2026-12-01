@@ -8,10 +8,13 @@ Event road closures, traffic and crowd warnings for Cape Town and 80 km around i
 |---|---|
 | `events.json` | The public event list. Updated every morning by the daily check. The public page reads this file. |
 | `films.json` | City Centre film shoots (within 1.5 km of 14 Long Street) for the next 10 days, from the City's film permit bookings. Updated every morning by a GitHub job. |
-| `web/roadwatch.html` | The public page, ready to paste into an Elementor HTML widget on Obi's website. |
+| `site/` (not committed) | The caperoadwatch.co.za app, built by `tools/build_site.py`. Cloudflare Pages runs the build on every push to main. |
+| `pwa/` | The app's own files: fonts, icons, manifest, service worker, security headers (`_headers`), share image. |
+| `web/roadwatch.html` | The older public page for the Elementor HTML widget on Obi's website. |
 | `app/claude-version.html` | Source of the Claude version of the app (where events are added and corrected). |
 | `tools/export_events.py` | Turns the app database export into `events.json`. |
-| `tools/build_public.py` | Builds `web/roadwatch.html` from `app/claude-version.html`. |
+| `tools/build_public.py` | Builds `web/roadwatch.html` from `app/claude-version.html` (and the shared page body for the site). |
+| `tools/build_site.py` | Builds `site/` for caperoadwatch.co.za. Cloudflare Pages: build command `python3 tools/build_site.py`, output directory `site`. |
 | `tools/fetch_films.py` | Fetches the City's film permit bookings and street names, and writes `films.json`. |
 | `tools/films_to_db.py` | Splits `films.json` into one file per day for the Claude app's database. |
 | `.github/workflows/films.yml` | The GitHub job that runs `fetch_films.py` at about 03:15 every morning. |
@@ -26,6 +29,9 @@ Event road closures, traffic and crowd warnings for Cape Town and 80 km around i
 Manual corrections made in the Claude version are applied in the export; dismissed and cancelled events are left out.
 
 ## Making changes to the page
+
+On caperoadwatch.co.za, changes go live automatically: edit `app/claude-version.html` (with a `CHANGELOG` entry), republish the Claude version, commit and push. Cloudflare rebuilds the site. The steps below are for the older Obi page.
+
 
 1. Edit `app/claude-version.html` and add a dated entry at the top of `CHANGELOG` (shown under "What's new" in the header).
 2. Republish the Claude version from that file.

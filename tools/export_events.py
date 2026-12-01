@@ -11,7 +11,7 @@ Output: events.json with
 Rules:
 - Manual corrections (the "override" field) are applied, then the field is dropped.
 - Dismissed events (override.hidden) and cancelled events are left out.
-- Events that ended more than 60 days ago are left out to keep the file small.
+- Events that ended more than 14 days ago are left out to keep the file small.
 - Internal bookkeeping fields are dropped.
 
 Usage: python3 tools/export_events.py EVENTS_DIR META_JSON OUTPUT_JSON
@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 SAST = timezone(timedelta(hours=2))
 DROP = {"override", "updatedBy", "hidden"}
-KEEP_DAYS_AFTER_END = 60
+KEEP_DAYS_AFTER_END = 14
 
 
 def load(path):

@@ -236,7 +236,7 @@ label.f input, label.f select, label.f textarea { border: 1px solid var(--line);
 .viewtabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 2px solid var(--tab-line); margin-bottom: 12px; }
 .viewtabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 6px; border: 0; border-bottom: 5px solid transparent; margin-bottom: -2px; background: transparent; color: var(--tab-muted); font-family: var(--font-display); font-weight: 800; font-size: 1.05rem; cursor: pointer; }
 .viewtabs button:hover { color: var(--tab-fg); }
-.viewtabs button[aria-selected="true"] { color: var(--tab-fg); border-bottom-color: var(--tab-active); }
+.viewtabs button[aria-pressed="true"] { color: var(--tab-fg); border-bottom-color: var(--tab-active); }
 .viewtabs svg { flex: none; }
 
 /* Map view */
@@ -414,7 +414,7 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
     <section id="secGlance" hidden aria-label="Today and tomorrow"><div class="glance" id="glance"></div></section>
 
     <section id="secList" hidden>
-      <div class="viewtabs" id="viewSeg" role="tablist" aria-label="View"></div>
+      <div class="viewtabs" id="viewSeg" role="group" aria-label="View"></div>
       <div class="filters" id="filters">
         <div class="seg" id="rangeSeg" role="group" aria-label="Time range"></div>
         <div class="seg" id="catSeg" role="group" aria-label="Category"></div>
@@ -526,6 +526,11 @@ const CAT_GROUPS = [
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
+  ["2026-12-01", [
+    "Cape Road Watch has its own address, caperoadwatch.co.za, and can be added to your phone's home screen like an app. It also works offline with the last events it loaded.",
+    "Share any event to WhatsApp or a message, and get directions to venues.",
+    "Suggestions or problems? Email hello@caperoadwatch.co.za."
+  ]],
   ["2026-11-28", [
     "New Film Shoots tab: City-permitted film shoots in the City Centre for the next 10 days, with streets, times and possible road closures.",
     "A clapper on the calendar marks days with permitted film shoots in the City Centre, and busy filming days now count towards the day's colour.",
@@ -846,7 +851,13 @@ function renderPage() {
 
   renderList(all, now);
   renderFooter();
+  if (!deepLinkDone && raw.length) {
+    deepLinkDone = true;
+    const hm = (location.hash || "").match(/^#e\/(.+)$/);
+    if (hm) { const id = decodeURIComponent(hm[1]); if (raw.some(d => d.id === id)) setTimeout(() => jumpTo(id), 0); }
+  }
 }
+let deepLinkDone = false;
 
 function matchesFilters(m, ignoreZone) {
   const group = CAT_GROUPS.find(g => g[0] === state.cat);
@@ -872,7 +883,7 @@ function renderList(all, now) {
   $("secList").hidden = !raw.length;
   const vs = $("viewSeg"); vs.replaceChildren();
   for (const [v, l, s] of [["calendar", "Calendar", "Calendar"], ["map", "Map", "Map"], ["list", "List", "List"], ["film", "Film Shoots", "Filming"]]) {
-    const b = h("button", { type: "button", role: "tab", "aria-selected": String(state.view === v), "aria-label": l, onclick: () => { state.view = v; lsSet("rw.view2", v); render(); } },
+    const b = h("button", { type: "button", "aria-pressed": String(state.view === v), "aria-label": l, onclick: () => { state.view = v; lsSet("rw.view2", v); render(); } },
       h("span", { class: "long" }, l), h("span", { class: "short" }, s));
     b.prepend(viewIcon(v));
     vs.append(b);
@@ -1315,6 +1326,19 @@ function eventCard(m) {
   return card;
 }
 
+const SITE_URL = "https://caperoadwatch.co.za/";
+const SUPPORT_EMAIL = "hello@caperoadwatch.co.za";
+const eventLink = (m) => SITE_URL + "#e/" + encodeURIComponent(m.id);
+async function shareEvent(m) {
+  const first = (m.advice || "").split(/(?<=\.)\s/)[0];
+  const text = m.title + " · " + whenText(m) + (first ? "\n" + first : "");
+  const url = eventLink(m);
+  try {
+    if (navigator.share) { await navigator.share({ title: m.title, text, url }); return; }
+  } catch (err) { if (err && err.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text + "\n" + url); toast("Link copied. Paste it into WhatsApp or a message."); }
+  catch { window.prompt("Copy this link:", url); }
+}
 function eventBody(m) {
   const b = h("div", { class: "ev-body" });
   if (m.advice) b.append(h("div", null, h("h4", null, "What to expect"), h("p", null, m.advice)));
@@ -1351,6 +1375,10 @@ function eventBody(m) {
   if (m.notes) b.append(h("div", null, h("h4", null, "Notes"), h("p", null, m.notes)));
   if ((m.sources || []).length) b.append(h("div", null, h("h4", null, "Sources"),
     h("ul", null, m.sources.filter(s => /^https?:\/\//.test(s.url || "")).map(s => h("li", null, h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name || s.url))))));
+  const go = h("div", { class: "actions" },
+    h("button", { class: "btn", type: "button", onclick: () => shareEvent(m) }, "Share"),
+    m.lat != null && m.lng != null ? h("a", { class: "btn btn-quiet", href: "https://www.google.com/maps/dir/?api=1&destination=" + m.lat + "," + m.lng, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Directions") : null);
+  b.append(go);
   if (canWrite) {
     const acts = h("div", { class: "actions" });
     acts.append(h("button", { class: "btn", type: "button", onclick: () => openEditor(m) }, m.origin === "manual" ? "Edit" : "Correct details"));
@@ -1395,6 +1423,7 @@ function renderFooter() {
   const f = $("foot"); f.replaceChildren();
   f.append("Disruption levels: ", ...[0, 1, 2, 3, 4, 5].flatMap(l => [sevPill(l), " "]),
     h("br"), "Times are South African time. Events come from City of Cape Town releases, venue and organiser sites, ticketing sites and news, checked every morning. Always follow road signs and traffic officers on the day.");
+  f.append(h("br"), h("br"), "Suggestions or something wrong? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), ".");
   if (meta && meta.summary) f.append(h("br"), h("br"), "Last check: " + meta.summary);
 }
 
@@ -1553,7 +1582,8 @@ $("areasBtn").addEventListener("click", () => openPrefs());
   const fLog = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   pop.append(h("div", { class: "log-top" }, h("h2", null, "What's new"),
     h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Close", onclick: () => setOpen(false) }, "Close")),
-    ...CHANGELOG.map(([d, items]) => h("div", null, h("h3", null, fLog.format(new Date(d + "T12:00:00Z"))), h("ul", null, items.map(t => h("li", null, t))))));
+    ...CHANGELOG.map(([d, items]) => h("div", null, h("h3", null, fLog.format(new Date(d + "T12:00:00Z"))), h("ul", null, items.map(t => h("li", null, t))))),
+    h("p", { style: "margin:0;font-size:.88rem;color:var(--muted)" }, "Ideas or problems? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), "."));
   function setOpen(open) { pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (!open) btn.focus({ preventScroll: true }); }
   btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(pop.hidden); });
   document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) setOpen(false); });
