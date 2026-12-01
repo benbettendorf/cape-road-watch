@@ -1,0 +1,10 @@
+// Cloudflare Workers settings for caperoadwatch.co.za.
+// Cloudflare runs "python3 tools/build_site.py" (build command), then "npx wrangler deploy",
+// which publishes the static app in site/ (including the security headers in site/_headers).
+{
+  "name": "cape-road-watch",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": "./site"
+  }
+}
