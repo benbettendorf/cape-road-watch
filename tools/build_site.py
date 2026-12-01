@@ -107,6 +107,12 @@ html, body { margin: 0; background: var(--bg); }
 #rw .install-tip { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; }
 #rw .install-tip img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
 #rw .install-tip p { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 0.92rem; }
+#rw .icon-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
+#rw .icon-pick button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 4px 12px 4px 4px; min-height: 40px; cursor: pointer; font-size: 0.85rem; }
+#rw .icon-pick button img { width: 30px; height: 30px; border-radius: 8px; }
+#rw .icon-pick button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); font-weight: 600; }
+#rw .install-tip .icon-pick { flex-basis: 100%; }
+#rw .icon-pick-wrap { padding-block: 0 28px; }
 @media (prefers-color-scheme: dark) {
   #rw .band { background: rgba(244, 195, 0, 0.84); }
   #rw .viewtabs { background: rgba(32, 37, 43, 0.6); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
@@ -115,6 +121,37 @@ html, body { margin: 0; background: var(--bg); }
 '''
 
 APP_SCRIPT = '''<script>
+// Home screen icon choice (yellow by default). Phones keep the icon that was selected when the app was added.
+const ICONS = {
+  yellow: { apple: "/icons/apple-touch-icon.png", manifest: "/manifest.webmanifest", img: "/icons/icon-192.png", label: "Yellow" },
+  dark: { apple: "/icons/apple-touch-icon-dark.png", manifest: "/manifest-dark.webmanifest", img: "/icons/icon-dark-192.png", label: "Dark" }
+};
+function iconChoice() { try { return localStorage.getItem("rw.icon") === "dark" ? "dark" : "yellow"; } catch (e) { return "yellow"; } }
+function setIcon(k) {
+  try { localStorage.setItem("rw.icon", k); } catch (e) {}
+  document.getElementById("appleIcon").href = ICONS[k].apple;
+  document.getElementById("manifestLink").href = ICONS[k].manifest;
+  document.querySelectorAll(".icon-pick button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.icon === k)));
+  document.querySelectorAll(".install-tip > img").forEach((i) => { i.src = ICONS[k].img; });
+}
+function iconPicker() {
+  const box = document.createElement("div"); box.className = "icon-pick"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Home screen icon");
+  const lab = document.createElement("span"); lab.textContent = "Home screen icon:"; box.append(lab);
+  for (const k of ["yellow", "dark"]) {
+    const b = document.createElement("button"); b.type = "button"; b.dataset.icon = k; b.setAttribute("aria-pressed", String(iconChoice() === k));
+    const img = document.createElement("img"); img.src = ICONS[k].img; img.alt = "";
+    b.append(img, ICONS[k].label); b.onclick = () => setIcon(k); box.append(b);
+  }
+  return box;
+}
+function addPicker() {
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (standalone || document.querySelector(".icon-pick-wrap")) return;
+  const foot = document.getElementById("foot"); if (!foot || !foot.parentNode) return;
+  const wrap = document.createElement("div"); wrap.className = "wrap icon-pick-wrap"; wrap.append(iconPicker());
+  foot.parentNode.after(wrap);
+}
+addPicker();
 (() => {
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
   // One-time tip on phones: add to home screen
@@ -129,9 +166,9 @@ APP_SCRIPT = '''<script>
     const el = document.createElement("section");
     el.className = "install-tip";
     el.setAttribute("aria-label", "Add to home screen");
-    const img = document.createElement("img"); img.src = "/icons/icon-192.png"; img.alt = "";
+    const img = document.createElement("img"); img.src = ICONS[iconChoice()].img; img.alt = "";
     const p = document.createElement("p"); p.textContent = text;
-    el.append(img, p);
+    el.append(img, p, iconPicker());
     if (label) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sign"; b.textContent = label; b.onclick = () => action(el); el.append(b); }
     const x = document.createElement("button"); x.type = "button"; x.className = "btn btn-quiet"; x.textContent = "Not now"; x.onclick = () => close(el); el.append(x);
     const main = document.querySelector("#rw main, #rw .rw-main"); if (main) main.prepend(el);
@@ -167,10 +204,12 @@ def head(font_css):
 <meta name="robots" content="{robots}">
 <meta name="theme-color" content="#f4c300">
 <link rel="canonical" href="{SITE_URL}">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="manifest" id="manifestLink" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/icons/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" id="appleIcon" href="/icons/apple-touch-icon.png">
+<script>try {{ if (localStorage.getItem("rw.icon") === "dark") {{ document.getElementById("appleIcon").href = "/icons/apple-touch-icon-dark.png"; document.getElementById("manifestLink").href = "/manifest-dark.webmanifest"; }} }} catch (e) {{}}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Road Watch">

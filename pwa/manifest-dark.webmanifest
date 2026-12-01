@@ -1,0 +1,39 @@
+{
+  "name": "Cape Road Watch",
+  "short_name": "Road Watch",
+  "description": "Road closures, traffic and crowds from events in Cape Town and the Winelands, checked every morning.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "en-ZA",
+  "background_color": "#eceff2",
+  "theme_color": "#f4c300",
+  "icons": [
+    {
+      "src": "/icons/icon-dark-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/maskable-dark-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
+    }
+  ]
+}
