@@ -29,7 +29,7 @@ SITE_URL = "https://caperoadwatch.co.za/"
 TITLE = "Cape Road Watch: Cape Town road closures and traffic"
 DESCRIPTION = ("Road closures, traffic and crowds from events in Cape Town and the Winelands, checked every morning. "
                "See what affects your drive today and this week.")
-INDEXABLE = False  # set True when the site should appear on Google (also remove X-Robots-Tag in pwa/_headers)
+INDEXABLE = True  # False hides the site from Google (then also add "X-Robots-Tag: noindex" back to pwa/_headers)
 
 GOOGLE_FONT_LINKS = [
     '<link rel="preconnect" href="https://fonts.googleapis.com">\n',
@@ -148,6 +148,14 @@ APP_SCRIPT = '''<script>
 
 def head(font_css):
     robots = "index, follow" if INDEXABLE else "noindex"
+    ld_json = json.dumps({
+        "@context": "https://schema.org", "@type": "WebApplication", "name": "Cape Road Watch", "url": SITE_URL,
+        "description": DESCRIPTION, "applicationCategory": "TravelApplication", "operatingSystem": "Any",
+        "inLanguage": "en-ZA", "isAccessibleForFree": True,
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "ZAR"},
+        "areaServed": {"@type": "City", "name": "Cape Town"},
+        "image": SITE_URL + "share.png",
+    }, ensure_ascii=False)
     return f'''<!doctype html>
 <html lang="en-ZA">
 <head>
@@ -176,6 +184,7 @@ def head(font_css):
 <meta property="og:image:height" content="630">
 <meta property="og:locale" content="en_ZA">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{ld_json}</script>
 <link rel="preload" href="/fonts/overpass-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/source-sans-3-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -221,6 +230,17 @@ def main(out_dir="site"):
         p = os.path.join(ROOT, name)
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(out, name))
+
+    # Sitemap (one page), dated by the latest event data
+    lastmod = None
+    try:
+        with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
+            lastmod = (json.load(f).get("generatedAt") or "")[:10] or None
+    except (OSError, ValueError):
+        pass
+    with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                f'  <url><loc>{SITE_URL}</loc>' + (f'<lastmod>{lastmod}</lastmod>' if lastmod else '') + '<changefreq>daily</changefreq></url>\n</urlset>\n')
 
     # Service worker: a new version whenever the app files change, so phones pick up updates
     shell = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png", "/icons/favicon.svg"] + \
