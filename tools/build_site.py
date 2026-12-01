@@ -160,6 +160,7 @@ def head(font_css):
 <html lang="en-ZA">
 <head>
 <meta charset="utf-8">
+<script>if (location.hostname.indexOf("www.") === 0) location.replace("https://caperoadwatch.co.za" + location.pathname + location.search + location.hash);</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{TITLE}</title>
 <meta name="description" content="{DESCRIPTION}">
