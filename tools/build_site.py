@@ -112,7 +112,8 @@ html, body { margin: 0; background: var(--bg); }
 #rw .icon-pick button img { width: 30px; height: 30px; border-radius: 8px; }
 #rw .icon-pick button[aria-pressed="true"] { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); font-weight: 600; }
 #rw .install-tip .icon-pick { flex-basis: 100%; }
-#rw .icon-pick-wrap { padding-block: 0 28px; }
+#rw .icon-pick-wrap { padding-block: 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+#rw .install-link { font-weight: 600; }
 @media (prefers-color-scheme: dark) {
   #rw .band { background: rgba(244, 195, 0, 0.84); }
   #rw .viewtabs { background: rgba(32, 37, 43, 0.6); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
@@ -144,40 +145,72 @@ function iconPicker() {
   }
   return box;
 }
+// Install prompts. Phones get a one-time card; "Install the app" at the bottom brings it back.
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const UA = navigator.userAgent;
+const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+// Built-in browsers of other apps (Facebook, Instagram, WhatsApp, TikTok and similar) can't add to the home screen.
+const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Messenger|LinkedInApp|Snapchat|TikTok|musical_ly|Line\\/|MicroMessenger|; wv\\)/i.test(UA);
+const PHONE = matchMedia("(max-width: 820px) and (pointer: coarse)").matches;
+let deferredPrompt = null;
+function installText() {
+  if (IN_APP) return IOS
+    ? "To add Cape Road Watch to your home screen, open this page in Safari first: use this app's menu (often \\u2022\\u2022\\u2022), then \\u201cOpen in Safari\\u201d or \\u201cOpen in browser\\u201d."
+    : "To add Cape Road Watch to your home screen, open this page in Chrome first: use this app's menu (\\u22ee), then \\u201cOpen in Chrome\\u201d or \\u201cOpen in browser\\u201d.";
+  if (IOS) return "Add Cape Road Watch to your home screen: tap the Share button, then \\u201cAdd to Home Screen\\u201d.";
+  if (deferredPrompt) return "Add Cape Road Watch to your home screen for quick access, even with no signal.";
+  return "Add Cape Road Watch to your home screen: open your browser's menu (\\u22ee), then \\u201cAdd to Home screen\\u201d or \\u201cInstall app\\u201d.";
+}
+function tipDone() { try { localStorage.setItem("rw.installTip", "done"); } catch (e) {} }
+async function runPrompt() {
+  const e = deferredPrompt; if (!e) return;
+  deferredPrompt = null;
+  e.prompt(); try { await e.userChoice; } catch (err) {}
+}
+function showTip(scroll) {
+  const old = document.querySelector(".install-tip"); if (old) old.remove();
+  const el = document.createElement("section");
+  el.className = "install-tip"; el.setAttribute("aria-label", "Add to home screen");
+  const img = document.createElement("img"); img.src = ICONS[iconChoice()].img; img.alt = "";
+  const p = document.createElement("p"); p.textContent = installText();
+  el.append(img, p, iconPicker());
+  if (deferredPrompt && !IN_APP) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sign"; b.textContent = "Install";
+    b.onclick = async () => { await runPrompt(); tipDone(); el.remove(); };
+    el.append(b);
+  }
+  const x = document.createElement("button"); x.type = "button"; x.className = "btn btn-quiet"; x.textContent = "Not now";
+  x.onclick = () => { tipDone(); el.remove(); }; el.append(x);
+  const main = document.querySelector("#rw main, #rw .rw-main"); if (!main) return;
+  main.prepend(el);
+  if (scroll) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
 function addPicker() {
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  if (standalone || document.querySelector(".icon-pick-wrap")) return;
+  if (STANDALONE || document.querySelector(".icon-pick-wrap")) return;
   const foot = document.getElementById("foot"); if (!foot || !foot.parentNode) return;
-  const wrap = document.createElement("div"); wrap.className = "wrap icon-pick-wrap"; wrap.append(iconPicker());
+  const wrap = document.createElement("div"); wrap.className = "wrap icon-pick-wrap";
+  const inst = document.createElement("button"); inst.type = "button"; inst.className = "btn btn-quiet install-link"; inst.id = "installLink";
+  inst.textContent = "Install the app"; inst.hidden = !PHONE;
+  inst.onclick = () => { if (deferredPrompt && !IN_APP) runPrompt(); else showTip(true); };
+  wrap.append(inst, iconPicker());
   foot.parentNode.after(wrap);
 }
 addPicker();
 (() => {
   if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(() => {}));
-  // One-time tip on phones: add to home screen
-  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
-  let done = false; try { done = localStorage.getItem("rw.installTip") === "done"; } catch {}
-  const phone = matchMedia("(max-width: 820px) and (pointer: coarse)").matches;
-  if (standalone || done || !phone) return;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const close = (el) => { try { localStorage.setItem("rw.installTip", "done"); } catch {} el.remove(); };
-  function show(text, label, action) {
-    if (document.querySelector(".install-tip")) return;
-    const el = document.createElement("section");
-    el.className = "install-tip";
-    el.setAttribute("aria-label", "Add to home screen");
-    const img = document.createElement("img"); img.src = ICONS[iconChoice()].img; img.alt = "";
-    const p = document.createElement("p"); p.textContent = text;
-    el.append(img, p, iconPicker());
-    if (label) { const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sign"; b.textContent = label; b.onclick = () => action(el); el.append(b); }
-    const x = document.createElement("button"); x.type = "button"; x.className = "btn btn-quiet"; x.textContent = "Not now"; x.onclick = () => close(el); el.append(x);
-    const main = document.querySelector("#rw main, #rw .rw-main"); if (main) main.prepend(el);
-  }
+  if (STANDALONE) return;
+  let done = false; try { done = localStorage.getItem("rw.installTip") === "done"; } catch (e) {}
+  const auto = PHONE && !done;
   window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    show("Add Cape Road Watch to your home screen for quick access, even with no signal.", "Install", async (el) => { e.prompt(); try { await e.userChoice; } catch {} close(el); });
+    e.preventDefault(); deferredPrompt = e;
+    const link = document.getElementById("installLink"); if (link) link.hidden = false;
+    if (auto && !IN_APP) showTip(false);
   });
-  if (ios) show("Add Cape Road Watch to your home screen: tap the Share button, then \\u201cAdd to Home Screen\\u201d.", null, null);
+  window.addEventListener("appinstalled", () => {
+    tipDone(); deferredPrompt = null;
+    document.querySelectorAll(".install-tip, #installLink").forEach((n) => n.remove());
+  });
+  if (auto && (IOS || IN_APP)) showTip(false);
 })();
 </script>
 '''
