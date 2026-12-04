@@ -388,20 +388,132 @@ svg.map { display: block; width: 100%; height: auto; max-height: 72vh; }
 @media (max-width: 560px) { .shoot-head { grid-template-columns: 18px minmax(0, 1fr) 16px; gap: 8px; } .s-ic { width: 18px; height: 18px; } .shoot-body, .pend-list { padding-left: 14px; } }
 footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
 @media (prefers-reduced-motion: no-preference) { .ev-body { animation: drop 140ms ease-out; } @keyframes drop { from { opacity: 0.4; transform: translateY(-4px); } to { opacity: 1; transform: none; } } }
+
+/* ===== Cleaner look (December 2026): one-line header, compact event rows, folded summaries ===== */
+:root { --font-data: var(--font-body); }
+main { gap: 16px; }
+.band .wrap { flex-wrap: nowrap; padding-block: 10px; }
+.brand { flex: 1 1 auto; overflow: hidden; }
+.brand h1 { font-size: clamp(0.98rem, 4.4vw, 1.45rem); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdr-actions { flex-wrap: nowrap; align-items: center; }
+.btn-band { border-radius: 999px; min-height: 44px; padding: 0 16px; font-family: var(--font-body); font-weight: 600; font-size: 1rem; display: inline-flex; align-items: center; }
+.btn-icon { width: 44px; padding: 0; justify-content: center; flex: none; }
+.btn-icon svg { width: 20px; height: 20px; flex: none; display: block; }
+.btn-band { white-space: nowrap; }
+.brand svg { width: 28px; height: 28px; }
+.band .wrap { gap: 8px; }
+.hdr-search { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hdr-search[hidden] { display: none; }
+.band.searching .brand, .band.searching .hdr-actions { display: none; }
+.q-wrap { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--on-sign); background: #ffffff; color: #15191e; }
+.q-wrap input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font-size: 16px; color: #15191e; }
+.q-wrap input::-webkit-search-cancel-button { cursor: pointer; }
+.btn-plain { border: 0; background: none; color: var(--on-sign); font-weight: 600; min-height: 44px; padding: 0 4px; cursor: pointer; }
+.btn { border-radius: 999px; padding: 9px 16px; font-family: var(--font-body); font-weight: 600; }
+section > h2 { font-size: 1.1rem; text-transform: none; letter-spacing: 0; color: var(--fg); }
+.sev { font-family: var(--font-body); font-weight: 700; font-size: 0.78rem; text-transform: none; letter-spacing: 0; border-radius: 999px; padding: 2px 9px; }
+.sev i { display: none; }
+.sev.plain { color: var(--muted); background: var(--surface-2); }
+.notice { border-radius: 14px; }
+
+/* Ongoing bar */
+.ongo-head { font-family: var(--font-body); font-weight: 600; font-size: 0.95rem; text-transform: none; letter-spacing: 0; min-height: 48px; border-radius: 14px; padding: 8px 14px; }
+.ongo-head i { width: 26px; height: 12px; border-radius: 3px; }
+
+/* Calendar card */
+.cal-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 10px 12px 8px; min-width: 0; }
+.cal-nav { justify-content: center; gap: 6px; margin-bottom: 8px; }
+.cal-nav h3 { font-size: 1.2rem; min-width: 0; flex: 1; max-width: 12em; }
+.nav-btn { width: 44px; height: 44px; border: 0; background: none; border-radius: 999px; font-size: 1.5rem; line-height: 1; color: var(--fg); cursor: pointer; }
+.nav-btn:hover { background: var(--surface-2); }
+.cal-wd { font-family: var(--font-body); font-weight: 600; font-size: 0.75rem; text-transform: none; letter-spacing: 0; }
+.cal-wd .wd-s { display: none; }
+.cal-day { border-radius: 10px; }
+.cal-num { font-weight: 700; }
+.cal-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.tool-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px; border: 0; background: none; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+.tool-btn:hover, .tool-btn[aria-expanded="true"], .tool-btn.on { color: var(--fg); }
+.cat-chips { margin-top: 6px; }
+.cal-legend { margin-top: 6px; }
+.cal-note { margin: 8px 2px 0; }
+@media (max-width: 560px) {
+  .cal-card { padding: 8px 8px 6px; }
+  .cal-grid { gap: 5px; }
+  .cal-wd .wd-l { display: none; }
+  .cal-wd .wd-s { display: inline; }
+  .cal-day { min-height: 50px; }
+}
+@media (max-width: 360px) { .cal-grid { min-width: 0; gap: 3px; } .cal-card { padding: 6px 6px 4px; } .cal-day { padding: 3px 3px 17px; } }
+
+/* Day lists: compact rows in one card */
+.day h3 { font-size: 1.35rem; border-bottom: 0; padding-bottom: 0; margin: 0 2px; }
+.day h3 small { font-family: var(--font-body); font-size: 0.95rem; }
+.day-sel { margin-top: 16px; }
+.ev-list { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-width: 0; }
+.ev-list > .ev { border: 0; border-radius: 0; border-top: 1px solid var(--line); }
+.ev-list > .ev:first-child { border-top: 0; }
+.ev-day { padding: 6px 14px; font-size: 0.82rem; font-weight: 700; color: var(--muted); background: var(--surface-2); border-top: 1px solid var(--line); }
+.ev-list > .ev-day:first-child { border-top: 0; }
+.ev-head { grid-template-columns: 3.6rem minmax(0, 1fr) auto; align-items: center; padding: 11px 14px; color: var(--fg); }
+.ev-time { font-weight: 600; font-size: 0.9rem; color: var(--muted); padding-top: 0; }
+.ev-title { font-family: var(--font-body); font-weight: 700; font-size: 1.02rem; }
+.ev-sub { font-size: 0.9rem; }
+.ev-ic { display: block; width: 22px; height: 22px; color: var(--fg); }
+.ev-ic svg { display: block; width: 100%; height: 100%; }
+.ev-go { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); margin-right: 6px; }
+.ev-body { border-top: 0; background: transparent; padding: 0 14px 14px calc(3.6rem + 26px); gap: 12px; }
+.ev-advice { font-size: 0.98rem; }
+.ev-roads { font-size: 0.92rem; }
+.ev-roads-h { display: block; font-weight: 700; }
+.ev-roads b { font-weight: 600; }
+.ev-more > summary { display: inline-flex; align-items: center; min-height: 40px; cursor: pointer; font-weight: 600; color: var(--link); list-style: none; }
+.ev-more > summary::-webkit-details-marker { display: none; }
+.ev-more > summary::after { content: ""; width: 7px; height: 7px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-2px) rotate(45deg); }
+.ev-more[open] > summary::after { transform: translateY(2px) rotate(-135deg); }
+.ev-more[open] { display: grid; gap: 14px; }
+@media (max-width: 560px) {
+  .ev-head { grid-template-columns: 3.4rem minmax(0, 1fr) auto; gap: 10px; padding: 11px 12px; }
+  .ev-head .sev { grid-column: auto; justify-self: end; }
+  .ev-body { padding: 0 12px 14px 12px; }
+}
+
+/* Folded summaries: Next 3 days, Busy days ahead */
+.fold { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; min-width: 0; }
+.fold-head { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 12px 14px; border: 0; background: none; text-align: left; color: var(--fg); cursor: pointer; }
+.fold-head:disabled { cursor: default; }
+.fold-main { flex: 1; min-width: 0; }
+.fold-title { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; }
+.fold-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.fold-sub { display: block; font-size: 0.92rem; color: var(--muted); margin-top: 2px; }
+.fold-chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: translateY(-3px) rotate(45deg); margin-right: 6px; flex: none; }
+.fold-head[aria-expanded="true"] .fold-chev { transform: translateY(2px) rotate(-135deg); }
+.fold .ev-list { border: 0; border-radius: 0; border-top: 1px solid var(--line); }
+.fold .busy { border-top: 1px solid var(--line); padding: 10px 14px 14px; }
+.busy-row { grid-template-columns: 6.8rem minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; width: 100%; text-align: left; color: var(--fg); cursor: pointer; }
+.busy-row .d { font-weight: 700; }
+.busy-row:hover { border-color: var(--muted); }
+
+/* Footer */
+footer { padding-block: 8px 32px; text-align: center; }
+.foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 0.92rem; }
+.foot-links a, .foot-links .log-link { color: var(--muted); font-family: var(--font-body); font-size: 0.92rem; font-weight: 400; min-height: 40px; display: inline-flex; align-items: center; }
+.log-run { margin: 0; font-size: 0.85rem; color: var(--muted); }
 </style>
 
 <header class="band">
   <div class="wrap">
     <div class="brand">
-      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 L32 17 L17 32 L2 17 Z" fill="var(--on-sign)"/><path d="M17 6.5 L27.5 17 L17 27.5 L6.5 17 Z" fill="var(--sign)"/><rect x="15.4" y="10.5" width="3.2" height="9" fill="var(--on-sign)"/><rect x="15.4" y="21.4" width="3.2" height="3.2" fill="var(--on-sign)"/></svg>
-      <div>
-        <h1>Cape Road Watch</h1>
-        <div class="sub"><p id="lastRun">Event closures and traffic, Cape Town + 80&nbsp;km</p><button class="log-link" id="logBtn" type="button" aria-expanded="false" aria-controls="logPop">What's new</button></div>
-      </div>
+      <svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><path d="M17 2 L32 17 L17 32 L2 17 Z" fill="var(--on-sign)"/><path d="M17 6.5 L27.5 17 L17 27.5 L6.5 17 Z" fill="var(--sign)"/><rect x="15.4" y="10.5" width="3.2" height="9" fill="var(--on-sign)"/><rect x="15.4" y="21.4" width="3.2" height="3.2" fill="var(--on-sign)"/></svg>
+      <h1>Cape Road Watch</h1>
     </div>
     <div class="hdr-actions">
+      <button class="btn btn-band btn-icon" id="searchBtn" type="button" aria-label="Search" aria-expanded="false" aria-controls="hdrSearch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
       <button class="btn btn-band" id="areasBtn" type="button">My areas</button>
       <!-- EDITOR START --><button class="btn btn-sign" id="addBtn" type="button" hidden>+ Add event</button><!-- EDITOR END -->
+    </div>
+    <div class="hdr-search" id="hdrSearch" hidden>
+      <label class="q-wrap" for="q"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search events, roads or places" aria-label="Search events, roads or places" autocomplete="off" enterkeyhint="search"></label>
+      <button class="btn-plain" id="qCancel" type="button">Cancel</button>
     </div>
   </div>
   <div class="log-pop" id="logPop" role="dialog" aria-label="What's new" hidden></div>
@@ -413,29 +525,20 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
 
     <section id="secMine" hidden><div class="mine" id="mine"></div></section>
 
-    <section id="secGlance" hidden aria-label="Today and tomorrow"><div class="glance" id="glance"></div></section>
-
     <section id="secList" hidden>
       <div class="viewtabs" id="viewSeg" role="group" aria-label="View"></div>
       <div class="filters" id="filters">
         <div class="seg" id="rangeSeg" role="group" aria-label="Time range"></div>
-        <div class="seg" id="catSeg" role="group" aria-label="Category"></div>
-        <input class="search" id="q" type="search" placeholder="Search events, roads or suburbs" aria-label="Search">
+        <div id="ftools"></div>
         <div class="count" id="count"></div>
       </div>
       <div id="list" style="margin-top:16px"></div>
       <div id="cal" style="margin-top:16px" hidden></div>
     </section>
 
-    <section id="secAlerts" hidden>
-      <h2>Next 3 days</h2>
-      <div class="alerts" id="alerts"></div>
-    </section>
+    <section id="secAlerts" class="fold" hidden></section>
 
-    <section id="secBusy" hidden>
-      <h2>Busy days ahead</h2>
-      <div class="busy" id="busy"></div>
-    </section>
+    <section id="secBusy" class="fold" hidden></section>
 
     <section id="secAreas" hidden>
       <h2>By area, next 7 days</h2>
@@ -443,7 +546,13 @@ footer { color: var(--muted); font-size: 0.82rem; padding-block: 0 32px; }
     </section>
   </main>
 </div>
-<div class="wrap"><footer id="foot"></footer></div>
+<div class="wrap"><footer id="foot">
+  <nav class="foot-links" aria-label="More">
+    <button class="log-link" id="logBtn" type="button" aria-expanded="false" aria-controls="logPop">What's new</button>
+    <a href="https://caperoadwatch.co.za/about">About and privacy</a>
+    <a href="mailto:hello@caperoadwatch.co.za?subject=Cape%20Road%20Watch">hello@caperoadwatch.co.za</a>
+  </nav>
+</footer></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rcStripe" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f26a1b"/><rect width="2.4" height="5" fill="#ffffff"/></pattern></defs></svg>
 
 <!-- EDITOR START -->
@@ -531,6 +640,9 @@ const CAT_GROUPS = [
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
   ["2026-12-04", [
+    "A cleaner look: one line at the top with search and My areas, shorter event rows (tap one for what to expect, the roads and Share, Add to calendar and Directions), and Next 3 days and Busy days folded away until you tap them.",
+    "Search any event, road, venue or suburb with the magnifying glass at the top.",
+    "Today's events are listed under the calendar, so the Today and Tomorrow lines at the top are gone. By area, next 7 days is now in the Map tab, and What's new is at the bottom of the page.",
     "Add to calendar: open any event and add it to Apple Calendar, Outlook or Google Calendar, with a reminder the evening before.",
     "New About and privacy page, linked at the bottom of the app.",
     "On phones, a short pop-up now shows how to add the app to your home screen."
@@ -575,7 +687,7 @@ const CHANGELOG = [
 const LEVELS = { 0: "Clear", 1: "Minor", 2: "Low", 3: "Medium", 4: "High", 5: "Extreme" };
 const HOUR = 3600e3, DAY = 24 * HOUR;
 
-const state = { range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list", "film"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, filmDay: null, filmOpen: new Set(), ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
+const state = { searching: false, fOpen: false, keyOpen: false, soonOpen: false, busyOpen: false, range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list", "film"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, filmDay: null, filmOpen: new Set(), ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
 const ZONE_HINTS = {
   cbd: "CBD, Foreshore, Bo-Kaap, Gardens, District Six", greenpoint: "Green Point, Mouille Point, V&A Waterfront, De Waterkant",
   atlantic: "Sea Point to Camps Bay, Llandudno, Hout Bay", southern: "Observatory to Tokai: Newlands, Claremont, Wynberg, Constantia",
@@ -609,7 +721,8 @@ function h(tag, attrs, ...kids) {
 }
 
 /* ---------- time helpers (SAST is fixed UTC+2, no DST) ---------- */
-const fmt = (o) => new Intl.DateTimeFormat("en-ZA", { timeZone: TZ, ...o });
+const fmt = (o) => new Intl.DateTimeFormat("en-GB", { timeZone: TZ, ...o });
+const fWdDay = fmt({ weekday: "short", day: "numeric" });
 const fDayKey = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" });
 const dayKey = (d) => fDayKey.format(d);
 const fTime = fmt({ hour: "2-digit", minute: "2-digit", hour12: false });
@@ -719,16 +832,13 @@ function filmItems() {
 }
 function openFilmDay(k) { state.view = "film"; lsSet("rw.view2", "film"); state.filmDay = k; render(); const t = $("viewSeg"); if (t) t.scrollIntoView({ block: "start" }); }
 function filmCard(m) {
-  return h("article", { class: "ev", "data-l": m.impact, id: "ev-" + m.id },
-    h("button", { class: "ev-head", type: "button", onclick: () => openFilmDay(m.k) },
-      h("span", { class: "ev-time" }, hoursText(filmPermits(m.k)).replace("–", "–​")),
+  return h("article", { class: "ev ev-film", "data-l": m.impact, id: "ev-" + m.id },
+    h("button", { class: "ev-head", type: "button", "aria-label": "Film shoots in the City Centre: " + m.permits + " locations. Open Film Shoots.", onclick: () => openFilmDay(m.k) },
+      h("span", { class: "ev-time" }, icon("clapper", "ev-ic")),
       h("span", { class: "ev-main" },
-        h("span", { class: "ev-title" }, m.title),
-        h("span", { class: "ev-sub" }, m.permits + (m.permits === 1 ? " permitted location" : " permitted locations") + " · " + m.prods + (m.prods === 1 ? " production" : " productions") + " · ", h("b", null, m.venue)),
-        h("span", { class: "ev-tags" }, h("span", { class: "chip" }, "Filming"),
-          m.road ? h("span", { class: "chip rc" }, icon("barrier"), "Possible road closures") : null,
-          h("span", { class: "chip" }, "Open Film Shoots ›"))),
-      sevPill(m.impact)));
+        h("span", { class: "ev-title" }, "Film shoots, City Centre"),
+        h("span", { class: "ev-sub" }, m.permits + (m.permits === 1 ? " location" : " locations") + (m.road ? " · possible road closures" : ""))),
+      h("span", { class: "ev-go", "aria-hidden": "true" })));
 }
 function renderOngoing(box, items) {
   if (!items.length) return;
@@ -799,38 +909,60 @@ function renderPage() {
   const now = Date.now();
   const all = visibleEvents().filter(inInterest);
   renderMine();
-  renderGlance(all, now);
   const upcoming = all.filter(m => m.de && m.de.getTime() > now);
+  const searching = !!(state.searching && state.q.trim());
+  const band = document.querySelector(".band"); if (band) band.classList.toggle("searching", state.searching);
 
   $("status").hidden = true;
   if (!raw.length) {
     $("status").hidden = false;
     $("status").textContent = "No events yet. The daily check adds events from official and news sources each morning" + (canWrite ? ", or tap “Add event” to add one yourself." : ".");
+  } else if (window.__rwOffline) {
+    $("status").hidden = false;
+    $("status").textContent = "You're offline. Showing the events saved on this device.";
+  }
+  const onCal = state.view === "calendar" && !searching;
+
+  // Next 3 days: tomorrow and the two days after (today is listed under the calendar). Each event once, under its first day.
+  const t0 = startOfDaySAST(new Date(now)).getTime();
+  const seen = new Set();
+  const groups = [1, 2, 3].map(i => {
+    const k = dayKey(new Date(t0 + i * DAY + 12 * HOUR));
+    const evs = upcoming.filter(m => !isOngoing(m) && !seen.has(m.id) && m.ds.getTime() >= t0 + DAY && activeDays(m).includes(k)).sort((a, b) => b.impact - a.impact || a.ds - b.ds);
+    evs.forEach(m => seen.add(m.id));
+    return { k, evs };
+  });
+  const soon = groups.flatMap(g => g.evs);
+  const al = $("secAlerts"); al.replaceChildren();
+  al.hidden = !raw.length || !onCal;
+  if (!al.hidden) {
+    const big = [5, 4, 3].map(l => [l, soon.filter(m => m.impact === l).length]).filter(([, n]) => n);
+    const nBig = big.reduce((a, [, n]) => a + n, 0);
+    const sub = h("span", { class: "fold-chips" });
+    if (!soon.length) sub.append(h("span", { class: "fold-sub" }, state.mine && prefs.zones.length ? "Nothing listed in your areas" : "Nothing listed"));
+    else {
+      big.forEach(([l, n]) => sub.append(h("span", { class: "sev", "data-l": l }, n + " " + LEVELS[l])));
+      if (soon.length > nBig) sub.append(h("span", { class: "sev plain" }, nBig ? (soon.length - nBig) + " more" : soon.length + (soon.length === 1 ? " event" : " events")));
+    }
+    al.append(foldHead("Next 3 days", sub, state.soonOpen && soon.length, soon.length ? () => { state.soonOpen = !state.soonOpen; render(); } : null));
+    if (state.soonOpen && soon.length) {
+      const list = h("div", { class: "ev-list" });
+      for (const g of groups) {
+        if (!g.evs.length) continue;
+        list.append(h("div", { class: "ev-day" }, fDayLong.format(new Date(g.k + "T12:00:00+02:00"))));
+        g.evs.forEach(m => list.append(eventCard(m)));
+      }
+      al.append(list);
+    }
   }
 
-  // Next 72h
-  const soon = upcoming.filter(m => !(isOngoing(m) && m.ds.getTime() <= now) && overlaps(m, new Date(now), new Date(now + 3 * DAY)))
-    .sort((a, b) => b.impact - a.impact || a.ds - b.ds);
-  $("secAlerts").hidden = !raw.length;
-  const al = $("alerts"); al.replaceChildren();
-  if (!soon.length) al.append(h("div", { class: "notice" }, (state.mine && prefs.zones.length ? "No known disruptions in your areas in the next 3 days." : "No known disruptions in the next 3 days.")));
-  for (const m of soon.slice(0, 6)) {
-    const live = m.ds.getTime() <= now;
-    al.append(h("button", { class: "alert", "data-l": m.impact, type: "button", onclick: () => jumpTo(m.id) },
-      h("div", { class: "top" }, sevPill(m.impact), h("span", { class: "when" }, live ? "Now · until " + (dayKey(m.de) === dayKey(new Date()) ? fTime.format(m.de) : fDayShort.format(m.de)) : whenText(m))),
-      h("strong", null, m.title),
-      h("p", null, m.advice || (m.venue ? m.venue + ". Expect delays nearby." : "Expect delays nearby."))
-    ));
-  }
-
-  // Busy days (next 30 days)
+  // Busy days (next 30 days): several events in one area, or three or more anywhere
   const busy = [];
-  const winA = startOfDaySAST(new Date(now)).getTime();
   const sig = upcoming.filter(m => m.impact >= 2 && !isOngoing(m));
   const byDay = new Map();
   for (const m of sig) for (const k of activeDays(m)) {
     const t = new Date(k + "T12:00:00+02:00").getTime();
-    if (t < winA || t > winA + 30 * DAY) continue;
+    if (t < t0 || t > t0 + 30 * DAY) continue;
     if (!byDay.has(k)) byDay.set(k, []);
     byDay.get(k).push(m);
   }
@@ -840,19 +972,29 @@ function renderPage() {
     const stacked = [...zones.entries()].filter(([, l]) => l.length >= 2);
     if (stacked.length || list.length >= 3) busy.push({ k, list, stacked });
   }
-  $("secBusy").hidden = !busy.length;
-  const bz = $("busy"); bz.replaceChildren();
-  for (const b of busy.slice(0, 8)) {
-    const d = new Date(b.k + "T12:00:00+02:00");
-    const why = b.stacked.length
-      ? b.stacked.map(([z, l]) => l.length + " events in " + (ZONES[z] || z) + ": " + l.map(m => m.title).join(", ")).join(". ")
-      : b.list.length + " events across the city: " + b.list.map(m => m.title).join(", ");
-    bz.append(h("div", { class: "busy-row" }, h("span", { class: "d" }, fDayShort.format(d)), h("p", null, why + ". Allow extra time.")));
+  const bz = $("secBusy"); bz.replaceChildren();
+  bz.hidden = !busy.length || !onCal;
+  if (!bz.hidden) {
+    const dates = busy.slice(0, 5).map(b => fWdDay.format(new Date(b.k + "T12:00:00+02:00")));
+    const sub = h("span", { class: "fold-sub" }, dates.join(" · ") + (busy.length > 5 ? " +" + (busy.length - 5) : ""));
+    bz.append(foldHead("Busy days ahead", sub, state.busyOpen, () => { state.busyOpen = !state.busyOpen; render(); }));
+    if (state.busyOpen) {
+      const box = h("div", { class: "busy" });
+      for (const b of busy.slice(0, 8)) {
+        const d = new Date(b.k + "T12:00:00+02:00");
+        const why = b.stacked.length
+          ? b.stacked.map(([z, l]) => l.length + " events in " + (ZONES[z] || z) + ": " + l.map(m => m.title).join(", ")).join(". ")
+          : b.list.length + " events across the city: " + b.list.map(m => m.title).join(", ");
+        box.append(h("button", { class: "busy-row", type: "button", onclick: () => { state.sel = b.k; state.month = b.k.slice(0, 7); render(); const c = $("cal"); if (c) c.scrollIntoView({ block: "start" }); } },
+          h("span", { class: "d" }, fDayShort.format(d)), h("span", { class: "why" }, why + ".")));
+      }
+      bz.append(box);
+    }
   }
 
-  // Areas next 7 days
+  // Areas, next 7 days: part of the Map view
   const week = upcoming.filter(m => overlaps(m, new Date(now), new Date(now + 7 * DAY)));
-  $("secAreas").hidden = !raw.length;
+  $("secAreas").hidden = !raw.length || state.view !== "map" || searching;
   const ar = $("areas"); ar.replaceChildren();
   const zoneList = state.mine && prefs.zones.length ? Object.entries(ZONES).filter(([z]) => prefs.zones.includes(z)) : Object.entries(ZONES);
   for (const [z, name] of zoneList) {
@@ -872,18 +1014,37 @@ function renderPage() {
     if (hm) { const id = decodeURIComponent(hm[1]); if (raw.some(d => d.id === id)) setTimeout(() => jumpTo(id), 0); }
   }
 }
+// A collapsible summary card: title, a one-line summary, and a chevron.
+function foldHead(title, sub, open, onToggle) {
+  const attrs = { class: "fold-head", type: "button" };
+  if (onToggle) { attrs["aria-expanded"] = String(!!open); attrs.onclick = onToggle; } else attrs.disabled = true;
+  return h("button", attrs, h("span", { class: "fold-main" }, h("span", { class: "fold-title" }, title), sub), onToggle ? h("span", { class: "fold-chev", "aria-hidden": "true" }) : null);
+}
 let deepLinkDone = false;
 
 function matchesFilters(m, ignoreZone) {
   const group = CAT_GROUPS.find(g => g[0] === state.cat);
   if (group && group[2] && !group[2].includes(m.category)) return false;
   if (!ignoreZone && state.zone && m.zone !== state.zone) return false;
+  return matchesQuery(m);
+}
+function matchesQuery(m) {
   const q = state.q.trim().toLowerCase();
-  if (q) {
-    const hay = [m.title, m.venue, ZONES[m.zone], (m.areas || []).join(" "), (m.closures || []).map(c => c.road + " " + (c.section || "")).join(" "), m.advice].join(" ").toLowerCase();
-    if (!hay.includes(q)) return false;
-  }
-  return true;
+  if (!q) return true;
+  const hay = [m.title, m.venue, ZONES[m.zone], (m.areas || []).join(" "), (m.closures || []).map(c => c.road + " " + (c.section || "")).join(" "), m.advice].join(" ").toLowerCase();
+  return q.split(/\s+/).every(w => hay.includes(w));
+}
+// Filter and Key controls: a button each, opening the category chips or the colour key.
+function toolIcon(d) { return sv("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "aria-hidden": "true" }, sv("path", { d })); }
+function filterButton() {
+  const g = CAT_GROUPS.find(x => x[0] === state.cat);
+  return h("button", { type: "button", class: "tool-btn" + (state.cat !== "all" ? " on" : ""), "aria-expanded": String(state.fOpen), onclick: () => { state.fOpen = !state.fOpen; render(); } },
+    toolIcon("M4 6h16M7 12h10M10 18h4"), "Filter: " + (state.cat === "all" || !g ? "all events" : g[1]));
+}
+function catChips() {
+  const cs = h("div", { class: "seg cat-chips", role: "group", "aria-label": "Show only" });
+  for (const [v, l] of CAT_GROUPS) cs.append(h("button", { type: "button", "aria-pressed": String(state.cat === v), onclick: () => { state.cat = v; render(); } }, l));
+  return cs;
 }
 const VIEW_ICONS = {
   calendar: [["rect", { x: 3, y: 5, width: 18, height: 16, rx: 2 }], ["path", { d: "M3 10h18M8 3v4M16 3v4" }]],
@@ -903,50 +1064,57 @@ function renderList(all, now) {
     b.prepend(viewIcon(v));
     vs.append(b);
   }
-  $("filters").hidden = state.view === "film";
-  if (state.view === "film") { $("list").hidden = true; $("cal").hidden = false; renderFilmView(now); return; }
-  const isList = state.view === "list";
-  const rs = $("rangeSeg"); rs.hidden = !isList; rs.replaceChildren();
+  const searching = !!(state.searching && state.q.trim());
+  if (state.view === "film" && !searching) { $("filters").hidden = true; $("list").hidden = true; $("cal").hidden = false; renderFilmView(now); return; }
+  const isList = state.view === "list" || searching;
+  $("filters").hidden = state.view === "calendar" && !searching;
+  const rs = $("rangeSeg"); rs.hidden = !isList || searching; rs.replaceChildren();
   for (const [v, l] of [["7", "7 days"], ["30", "30 days"], ["90", "3 months"], ["all", "All upcoming"], ["past", "Past"]])
     rs.append(h("button", { type: "button", "aria-pressed": String(state.range === v), onclick: () => { state.range = v; render(); } }, l));
-  const cs = $("catSeg"); cs.replaceChildren();
-  for (const [v, l] of CAT_GROUPS)
-    cs.append(h("button", { type: "button", "aria-pressed": String(state.cat === v), onclick: () => { state.cat = v; render(); } }, l));
+  const ft = $("ftools"); ft.replaceChildren();
+  if (!searching) { ft.append(h("div", { class: "cal-tools" }, filterButton())); if (state.fOpen) ft.append(catChips()); }
 
   $("list").hidden = !isList; $("cal").hidden = isList;
-  if (state.view === "calendar") { renderCalendar(all.filter(m => matchesFilters(m)), now); return; }
-  if (state.view === "map") { renderMapView(all.filter(m => matchesFilters(m, true)), now); return; }
-  let list = all.concat(filmItems().filter(inInterest)).filter(m => {
-    if (state.range === "past") { if (m.de.getTime() > now) return false; }
-    else { if (m.de.getTime() <= now) return false; if (state.range !== "all" && m.ds.getTime() > now + Number(state.range) * DAY) return false; }
-    return matchesFilters(m);
-  });
-  list.sort((a, b) => state.range === "past" ? b.s - a.s : a.s - b.s);
+  if (!searching && state.view === "calendar") { renderCalendar(all.filter(m => matchesFilters(m)), now); return; }
+  if (!searching && state.view === "map") { renderMapView(all.filter(m => matchesFilters(m, true)), now); return; }
+  // Search looks through every upcoming event, whatever the areas or filters.
+  let list = searching
+    ? visibleEvents().concat(filmItems()).filter(m => m.de.getTime() > now && matchesQuery(m))
+    : all.concat(filmItems().filter(inInterest)).filter(m => {
+      if (state.range === "past") { if (m.de.getTime() > now) return false; }
+      else { if (m.de.getTime() <= now) return false; if (state.range !== "all" && m.ds.getTime() > now + Number(state.range) * DAY) return false; }
+      return matchesFilters(m);
+    });
+  list.sort((a, b) => state.range === "past" && !searching ? b.s - a.s : a.s - b.s);
 
-  const parts = [list.length + (list.length === 1 ? " event" : " events")];
-  if (state.zone) parts.push("in " + ZONES[state.zone]);
-  const hiddenCount = raw.map(view).filter(m => m.hidden).length;
-  const cnt = $("count"); cnt.replaceChildren(parts.join(" "));
-  if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
-  if (hiddenCount && canWrite) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.showHidden = !state.showHidden; render(); } }, state.showHidden ? "Hide dismissed" : "Show " + hiddenCount + " dismissed"));
-  mineNote(cnt);
+  const cnt = $("count");
+  if (searching) cnt.replaceChildren(list.length ? list.length + (list.length === 1 ? " event matches" : " events match") : "");
+  else {
+    const parts = [list.length + (list.length === 1 ? " event" : " events")];
+    if (state.zone) parts.push("in " + ZONES[state.zone]);
+    const hiddenCount = raw.map(view).filter(m => m.hidden).length;
+    cnt.replaceChildren(parts.join(" "));
+    if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
+    if (hiddenCount && canWrite) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.showHidden = !state.showHidden; render(); } }, state.showHidden ? "Hide dismissed" : "Show " + hiddenCount + " dismissed"));
+    mineNote(cnt);
+  }
 
   const box = $("list"); box.replaceChildren();
-  if (!list.length) { box.append(h("div", { class: "notice" }, "No events match these filters.")); return; }
+  if (!list.length) { box.append(h("div", { class: "notice" }, searching ? "Nothing coming up matches “" + state.q.trim() + "”. Try a road, venue or suburb." : "No events match these filters.")); return; }
   const todayK = dayKey(new Date(now));
-  const ongL = state.range === "past" ? [] : list.filter(m => isOngoing(m) && m.ds.getTime() <= now);
+  const ongL = state.range === "past" || searching ? [] : list.filter(m => isOngoing(m) && m.ds.getTime() <= now);
   renderOngoing(box, ongL);
   let cur = null, wrap = null;
   for (const m of list.filter(m => !ongL.includes(m))) {
-    const ongoing = state.range !== "past" && m.ds.getTime() <= now;
+    const ongoing = (state.range !== "past" || searching) && m.ds.getTime() <= now;
     const k = ongoing ? "now" : dayKey(m.s);
     if (k !== cur) {
       cur = k;
       const d = m.s;
       const label = k === "now" ? "Happening now" : (k === todayK ? "Today" : fDayLong.format(d));
       const sub = k === "now" || k === todayK ? null : relDays(d, now);
-      wrap = h("div", { class: "day" }, h("h3", null, label, sub ? h("small", null, sub) : null));
-      box.append(wrap);
+      wrap = h("div", { class: "ev-list" });
+      box.append(h("div", { class: "day" }, h("h3", null, label, sub ? h("small", null, sub) : null), wrap));
     }
     wrap.append(m.film ? filmCard(m) : eventCard(m));
   }
@@ -961,7 +1129,6 @@ function renderCalendar(list, now) {
   const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const lvl = list.filter(m => !isOngoing(m)), ong = list.filter(isOngoing);
   const ongMonth = ong.filter(m => activeDays(m).some(k => k.slice(0, 7) === state.month));
-  const worksDays = new Set(ongMonth.filter(isWorks).flatMap(activeDays));
   const byDay = new Map();
   for (const m of lvl) for (const k of activeDays(m)) {
     if (k.slice(0, 7) !== state.month) continue;
@@ -971,14 +1138,15 @@ function renderCalendar(list, now) {
   for (const l of byDay.values()) l.sort((a, b) => b.impact - a.impact || a.s - b.s);
   const monthName = new Intl.DateTimeFormat("en-ZA", { month: "long", year: "numeric", timeZone: "UTC" }).format(first);
   const shift = (n) => { const d = new Date(Date.UTC(y, mo - 1 + n, 1)); state.month = d.toISOString().slice(0, 7); state.sel = null; render(); };
-  box.append(h("div", { class: "cal-nav" },
-    h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Previous month", onclick: () => shift(-1) }, "‹"),
-    h("h3", null, monthName),
-    h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Next month", onclick: () => shift(1) }, "›"),
-    state.month !== todayK.slice(0, 7) ? h("button", { class: "btn btn-quiet", type: "button", onclick: () => { state.month = todayK.slice(0, 7); state.sel = todayK; render(); } }, "Today") : null));
   renderOngoing(box, ongMonth);
+  const card = h("div", { class: "cal-card" });
+  card.append(h("div", { class: "cal-nav" },
+    h("button", { class: "nav-btn", type: "button", "aria-label": "Previous month", onclick: () => shift(-1) }, "‹"),
+    h("h3", null, monthName),
+    h("button", { class: "nav-btn", type: "button", "aria-label": "Next month", onclick: () => shift(1) }, "›"),
+    state.month !== todayK.slice(0, 7) ? h("button", { class: "tool-btn", type: "button", onclick: () => { state.month = todayK.slice(0, 7); state.sel = todayK; render(); } }, "Today") : null));
   const grid = h("div", { class: "cal-grid" });
-  for (const w of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(h("div", { class: "cal-wd" }, w));
+  for (const w of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(h("div", { class: "cal-wd" }, h("span", { class: "wd-l" }, w), h("span", { class: "wd-s", "aria-hidden": "true" }, w[0])));
   for (let i = 0; i < lead; i++) grid.append(h("div"));
   const showFilm = filmShown();
   const filmDays = new Map(showFilm ? filmItems().filter(f => f.k >= todayK && f.k.slice(0, 7) === state.month).map(f => [f.k, f]) : []);
@@ -987,64 +1155,37 @@ function renderCalendar(list, now) {
     const evs = byDay.get(k) || [];
     const film = filmDays.get(k);
     const max = Math.max(evs.reduce((a, m) => Math.max(a, m.impact), 0), film ? film.impact : 0);
-    const label = fDayLong.format(new Date(k + "T12:00:00+02:00")) + (evs.length ? ", " + evs.length + (evs.length === 1 ? " event, " : " events, ") + LEVELS[max] : film ? ", " + LEVELS[max] : ", nothing listed") + (film ? ", film shoots" : "") + (worksDays.has(k) ? ", roadworks ongoing" : "");
+    const label = fDayLong.format(new Date(k + "T12:00:00+02:00")) + (evs.length ? ", " + evs.length + (evs.length === 1 ? " event, " : " events, ") + LEVELS[max] : film ? ", " + LEVELS[max] : ", nothing listed") + (film ? ", film shoots" : "");
     grid.append(h("button", { type: "button", class: "cal-day" + (k === todayK ? " today" : "") + (k < todayK ? " past" : ""), "data-l": max,
       "aria-pressed": String(state.sel === k), "aria-label": label, onclick: () => { state.sel = state.sel === k ? null : k; render(); } },
       h("span", { class: "cal-num" }, d),
       h("span", { class: "cal-evs" }, evs.slice(0, 4).map(m => h("span", { class: "cal-ev", "data-l": m.impact }, m.title)),
         evs.length > 4 ? h("span", { class: "cal-more" }, "+" + (evs.length - 4)) : null),
-      film ? icon("clapper", "cal-ic film") : null,
-      worksDays.has(k) ? icon("bollard", "cal-ic works") : null));
+      film ? icon("clapper", "cal-ic film") : null));
   }
-  box.append(h("div", { class: "cal-wrap" }, grid));
-  box.append(h("div", { class: "cal-legend" }, ...[0, 1, 2, 3, 4, 5].map(sevPill), filmPill(), worksPill()));
+  card.append(h("div", { class: "cal-wrap" }, grid));
+  card.append(h("div", { class: "cal-tools" }, filterButton(),
+    h("button", { type: "button", class: "tool-btn", "aria-expanded": String(state.keyOpen), onclick: () => { state.keyOpen = !state.keyOpen; render(); } },
+      sv("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "aria-hidden": "true" }, sv("circle", { cx: 12, cy: 12, r: 9 }), sv("path", { d: "M12 11v6M12 7.5v.5" })), "Key")));
+  if (state.fOpen) card.append(catChips());
+  if (state.keyOpen) card.append(h("div", { class: "cal-legend" }, ...[0, 1, 2, 3, 4, 5].map(sevPill), filmPill()));
+  box.append(card);
+  const note = h("p", { class: "count cal-note" });
+  if (state.zone) note.append("Showing " + ZONES[state.zone] + " only · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
+  mineNote(note);
+  if (note.childNodes.length) box.append(note);
   const sel = state.sel && state.sel.slice(0, 7) === state.month ? state.sel : (todayK.slice(0, 7) === state.month ? todayK : null);
   if (sel) {
     const evs = byDay.get(sel) || [];
     const film = filmDays.get(sel);
-    const sub = [evs.length ? evs.length + (evs.length === 1 ? " event" : " events") : null, film ? "film shoots" : null].filter(Boolean).join(" + ") || "Nothing listed";
-    const wrap = h("div", { class: "day", style: "margin-top:18px" },
-      h("h3", null, sel === todayK ? "Today" : fDayLong.format(new Date(sel + "T12:00:00+02:00")), h("small", null, sub)));
-    evs.forEach(m => wrap.append(eventCard(m)));
-    if (film) wrap.append(filmCard(film));
-    box.append(wrap);
+    const dSel = new Date(sel + "T12:00:00+02:00");
+    const n = evs.length ? evs.length + (evs.length === 1 ? " event" : " events") : (film ? "" : "Nothing listed");
+    const sub = sel === todayK ? fDayShort.format(dSel) + (n ? " · " + n : "") : n;
+    const list = h("div", { class: "ev-list" });
+    evs.forEach(m => list.append(eventCard(m)));
+    if (film) list.append(filmCard(film));
+    box.append(h("div", { class: "day day-sel" }, h("h3", null, sel === todayK ? "Today" : fDayLong.format(dSel), sub ? h("small", null, sub) : null), evs.length || film ? list : null));
   } else box.append(h("p", { class: "count", style: "margin:14px 0 0" }, "Tap a day to see its events."));
-  const total = new Set([...byDay.values()].flat().map(m => m.id)).size;
-  const cnt = $("count"); cnt.replaceChildren(total + (total === 1 ? " event" : " events") + " in " + monthName + (ongMonth.length ? " plus " + ongMonth.length + " ongoing" : "") + (state.zone ? " in " + ZONES[state.zone] : ""));
-  if (state.zone) cnt.append(" · ", h("a", { href: "#", onclick: (e) => { e.preventDefault(); state.zone = null; render(); } }, "Show all areas"));
-  mineNote(cnt);
-}
-
-/* ---------- today and tomorrow at a glance ---------- */
-// Follows My areas only (not the type, area or search filters), so it always answers "is my drive affected?"
-function renderGlance(all, now) {
-  const box = $("glance"); box.replaceChildren();
-  $("secGlance").hidden = !raw.length;
-  if (!raw.length) return;
-  const t0 = startOfDaySAST(new Date(now)).getTime();
-  const filmArea = !(state.mine && prefs.zones.length && !prefs.zones.includes("cbd"));
-  [0, 1].forEach((i) => {
-    const k = dayKey(new Date(t0 + i * DAY + 12 * HOUR));
-    const evs = all.filter(m => !isOngoing(m) && activeDays(m).includes(k) && (i > 0 || m.de.getTime() > now))
-      .sort((a, b) => b.impact - a.impact || a.ds - b.ds);
-    const film = filmArea && filmPermits(k).length ? filmLevel(k) : 0;
-    const works = all.some(m => isOngoing(m) && isWorks(m) && activeDays(m).includes(k));
-    const lvl = Math.max(evs.reduce((a, m) => Math.max(a, m.impact), 0), film);
-    const what = h("span", { class: "g-what" });
-    if (evs.length) {
-      what.append(h("b", null, evs.slice(0, 2).map(m => m.title).join(", ")));
-      if (evs.length > 2) what.append(" +" + (evs.length - 2) + " more");
-      if (film) what.append(" · film shoots");
-    } else if (film) what.append("Film shoots in the City Centre");
-    else what.append(i === 0 ? "Nothing else listed for the rest of today" : "Nothing listed");
-    const d = new Date(k + "T12:00:00+02:00");
-    box.append(h("button", { type: "button", class: "glance-row", "data-l": lvl,
-      "aria-label": (i === 0 ? "Today" : "Tomorrow") + ", " + LEVELS[lvl] + ": " + what.textContent + (works ? ", roadworks ongoing" : "") + ". Open in the calendar.",
-      onclick: () => { state.view = "calendar"; lsSet("rw.view2", "calendar"); state.month = k.slice(0, 7); state.sel = k; state.cat = "all"; state.zone = null; state.q = ""; $("q").value = ""; render(); const t = $("viewSeg"); if (t) t.scrollIntoView({ block: "start" }); } },
-      h("span", { class: "g-day" }, i === 0 ? "Today" : "Tomorrow", h("small", null, fDayShort.format(d))),
-      sevPill(lvl), what,
-      h("span", { class: "g-ic" }, film ? icon("clapper") : null, works ? icon("bollard") : null)));
-  });
 }
 
 /* ---------- film shoots view ---------- */
@@ -1322,21 +1463,29 @@ function relDays(d, now) {
   if (n === 1) return "tomorrow"; if (n > 1 && n < 60) return "in " + n + " days"; if (n < 0) return Math.abs(n) + " days ago"; return null;
 }
 
+// One line under the title: the place, how long it runs, and whether it's confirmed.
+function placeLine(m) {
+  const v = (m.venue || "").split(",")[0].trim();
+  const parts = [v || ZONES[m.zone]];
+  if (m.e && m.s && dayKey(m.s) !== dayKey(m.e) && (m.allDay || m.e - m.s >= DAY)) parts.push("until " + (m.e - m.s > 6 * DAY ? fDayNum.format(m.e) : fWdDay.format(m.e).split(" ")[0]));
+  else if (v && ZONES[m.zone] && v !== ZONES[m.zone]) parts.push(ZONES[m.zone]);
+  if (m.status === "reported") parts.push("unconfirmed");
+  else if (m.status === "expected" || m.origin === "predicted") parts.push("not yet confirmed");
+  return parts.filter(Boolean).join(" · ");
+}
 function eventCard(m) {
   const open = state.open.has(m.id);
-  const time = m.allDay ? (m.e && dayKey(m.s) !== dayKey(m.e) ? Math.round((startOfDaySAST(m.e) - startOfDaySAST(m.s)) / DAY + 1) + " days" : "All day") : fTime.format(m.s);
-  const card = h("article", { class: "ev", "data-l": m.impact, "data-works": isWorks(m) || null, id: "ev-" + m.id });
-  const head = h("button", { class: "ev-head", type: "button", "aria-expanded": String(open), onclick: () => { open ? state.open.delete(m.id) : state.open.add(m.id); render(); } },
-    h("span", { class: "ev-time" }, time),
+  const card = h("article", { class: "ev" + (open ? " open" : ""), "data-l": m.impact, "data-works": isWorks(m) || null, id: "ev-" + m.id });
+  const tags = canWrite ? [m.origin === "manual" ? h("span", { class: "chip you" }, "Added by you") : null,
+    m._corrected ? h("span", { class: "chip you" }, "Corrected by you") : null,
+    m.hidden ? h("span", { class: "chip" }, "Dismissed") : null].filter(Boolean) : [];
+  card.append(h("button", { class: "ev-head", type: "button", "aria-expanded": String(open), onclick: () => { open ? state.open.delete(m.id) : state.open.add(m.id); render(); } },
+    h("span", { class: "ev-time" }, m.allDay ? "All day" : fTime.format(m.s)),
     h("span", { class: "ev-main" },
       h("span", { class: "ev-title" }, m.title),
-      h("span", { class: "ev-sub" }, [m.venue, ZONES[m.zone]].filter(Boolean).join(" · ")),
-      h("span", { class: "ev-tags" }, h("span", { class: "chip" }, CAT_LABELS[m.category] || "Event"), statusChip(m),
-        m._corrected ? h("span", { class: "chip you" }, "Corrected by you") : null,
-        m.hidden ? h("span", { class: "chip" }, "Dismissed") : null,
-        (m.closures || []).length ? h("span", { class: "chip" }, m.closures.length + (m.closures.length === 1 ? " road closed" : " roads closed")) : null)),
-    sevPill(m.impact));
-  card.append(head);
+      h("span", { class: "ev-sub" }, placeLine(m)),
+      tags.length ? h("span", { class: "ev-tags" }, tags) : null),
+    sevPill(m.impact)));
   if (open) card.append(eventBody(m));
   return card;
 }
@@ -1387,16 +1536,37 @@ function calButton(m) {
   wrap.append(btn);
   return wrap;
 }
+function closureSummary(m) {
+  const cl = (m.closures || []).filter(c => c.road);
+  if (!cl.length) return m.closuresStatus === "pending" ? h("p", { class: "ev-roads" }, h("span", { class: "ev-roads-h" }, "Road closures"), "Not published yet. The list usually appears a few days before.") : null;
+  const fs = cl.map(c => toDate(c.from)).filter(Boolean), ts = cl.map(c => toDate(c.to)).filter(Boolean);
+  let when = "";
+  if (fs.length && ts.length) {
+    const a = new Date(Math.min(...fs)), b = new Date(Math.max(...ts));
+    when = dayKey(a) === dayKey(b) || (b - a <= DAY && fTime.format(b) === "00:00") ? " " + fTime.format(a) + " to " + fTime.format(b) : " " + fDayShort.format(a) + " to " + fDayShort.format(b);
+  }
+  const full = cl.some(c => !c.kind || c.kind === "full");
+  const head = (m.closuresStatus === "typical" ? (full ? "Roads usually closed" : "Usual lane closures") : (full ? "Roads closed" : "Lane closures")) + when;
+  const roads = [...new Set(cl.map(c => c.road))];
+  return h("p", { class: "ev-roads" }, h("span", { class: "ev-roads-h" }, head), h("b", null, roads.slice(0, 6).join(", ") + (roads.length > 6 ? " +" + (roads.length - 6) + " more" : "")));
+}
 function eventBody(m) {
   const b = h("div", { class: "ev-body" });
-  if (m.advice) b.append(h("div", null, h("h4", null, "What to expect"), h("p", null, m.advice)));
-  const facts = [["When", whenText(m)]];
+  if (m.advice) b.append(h("p", { class: "ev-advice" }, m.advice));
+  const rs = closureSummary(m); if (rs) b.append(rs);
+  b.append(h("div", { class: "actions" },
+    h("button", { class: "btn", type: "button", onclick: () => shareEvent(m) }, "Share"),
+    m.s ? calButton(m) : null,
+    m.lat != null && m.lng != null ? h("a", { class: "btn btn-quiet", href: "https://www.google.com/maps/dir/?api=1&destination=" + m.lat + "," + m.lng, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Directions") : null));
+  const more = h("details", { class: "ev-more" }, h("summary", null, "All details and sources"));
+  b.append(more);
+  const facts = [["When", whenText(m)], ["Status", statusChip(m)]];
   if (m.disruptStart && m.ds < m.s) facts.push(["Disruption from", fDayShort.format(m.ds) + " " + fTime.format(m.ds)]);
   if (m.disruptEnd && m.de > m.e) facts.push(["Disruption until", fDayShort.format(m.de) + " " + fTime.format(m.de)]);
   if (m.dateNote) facts.push(["Times", m.dateNote]);
   if (m.crowd) facts.push(["Expected crowd", Number(m.crowd).toLocaleString("en-ZA")]);
   if ((m.areas || []).length) facts.push(["Suburbs", m.areas.join(", ")]);
-  b.append(h("dl", { class: "facts" }, facts.map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))));
+  more.append(h("dl", { class: "facts" }, facts.map(([k, v]) => h("div", null, h("dt", null, k), h("dd", null, v)))));
 
   const cl = m.closures || [];
   const cs = m.closuresStatus;
@@ -1417,17 +1587,12 @@ function eventBody(m) {
       }
       box.append(h("div", { class: "tbl" }, h("table", null, h("thead", null, h("tr", null, h("th", null, "Road"), h("th", null, "Section"), h("th", null, "When"), h("th", null, "Type"))), tb)));
     }
-    b.append(box);
+    more.append(box);
   }
-  if ((m.transport || []).length) b.append(h("div", null, h("h4", null, "Getting there"), h("ul", null, m.transport.map(t => h("li", null, t)))));
-  if (m.notes) b.append(h("div", null, h("h4", null, "Notes"), h("p", null, m.notes)));
-  if ((m.sources || []).length) b.append(h("div", null, h("h4", null, "Sources"),
+  if ((m.transport || []).length) more.append(h("div", null, h("h4", null, "Getting there"), h("ul", null, m.transport.map(t => h("li", null, t)))));
+  if (m.notes) more.append(h("div", null, h("h4", null, "Notes"), h("p", null, m.notes)));
+  if ((m.sources || []).length) more.append(h("div", null, h("h4", null, "Sources"),
     h("ul", null, m.sources.filter(s => /^https?:\/\//.test(s.url || "")).map(s => h("li", null, h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name || s.url))))));
-  const go = h("div", { class: "actions" },
-    h("button", { class: "btn", type: "button", onclick: () => shareEvent(m) }, "Share"),
-    m.s ? calButton(m) : null,
-    m.lat != null && m.lng != null ? h("a", { class: "btn btn-quiet", href: "https://www.google.com/maps/dir/?api=1&destination=" + m.lat + "," + m.lng, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Directions") : null);
-  b.append(go);
   if (canWrite) {
     const acts = h("div", { class: "actions" });
     acts.append(h("button", { class: "btn", type: "button", onclick: () => openEditor(m) }, m.origin === "manual" ? "Edit" : "Correct details"));
@@ -1453,7 +1618,7 @@ function jumpTo(id) {
   const m = raw.map(view).find(x => x.id === id);
   if (m && state.range !== "all" && state.range !== "past" && m.ds.getTime() > Date.now() + Number(state.range) * DAY) state.range = "all";
   if (m && state.zone && m.zone !== state.zone) state.zone = null;
-  state.cat = "all"; state.q = ""; $("q").value = "";
+  state.cat = "all"; state.q = ""; $("q").value = ""; state.searching = false; $("hdrSearch").hidden = true;
   if (m && state.view !== "list") {
     const now = new Date();
     const d = dayKey(m.ds <= now && m.de > now ? now : m.s);
@@ -1469,12 +1634,6 @@ function renderFooter() {
     const d = toDate(meta.lastRun);
     $("lastRun").textContent = "Sources checked " + (d ? fStamp.format(d) : "recently");
   }
-  const f = $("foot"); f.replaceChildren();
-  f.append("Disruption levels: ", ...[0, 1, 2, 3, 4, 5].flatMap(l => [sevPill(l), " "]),
-    h("br"), "Times are South African time. Events come from City of Cape Town releases, venue and organiser sites, ticketing sites and news, checked every morning. Always follow road signs and traffic officers on the day.");
-  f.append(h("br"), h("br"), "Suggestions or something wrong? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), ".");
-  f.append(h("br"), h("br"), h("a", { href: SITE_URL + "about" }, "About Cape Road Watch and privacy"));
-  if (meta && meta.summary) f.append(h("br"), h("br"), "Last check: " + meta.summary);
 }
 
 /* EDITOR START: the editor is left out of the public page */
@@ -1623,6 +1782,15 @@ fillSelect($("fCat"), CATS); fillSelect($("fZone"), ZONES);
 /* EDITOR END */
 let qTimer = 0;
 $("q").addEventListener("input", (e) => { clearTimeout(qTimer); const v = e.target.value; qTimer = setTimeout(() => { state.q = v; render(); }, 200); });
+function setSearch(on) {
+  state.searching = on; $("hdrSearch").hidden = !on; $("searchBtn").setAttribute("aria-expanded", String(on));
+  if (!on) { clearTimeout(qTimer); state.q = ""; $("q").value = ""; }
+  render();
+  if (on) { $("q").focus(); window.scrollTo({ top: 0 }); } else $("searchBtn").focus({ preventScroll: true });
+}
+$("searchBtn").addEventListener("click", () => setSearch(true));
+$("qCancel").addEventListener("click", () => setSearch(false));
+$("q").addEventListener("keydown", (e) => { if (e.key === "Escape") setSearch(false); if (e.key === "Enter") e.target.blur(); });
 /* EDITOR START */
 $("addBtn").addEventListener("click", () => openEditor(null));
 /* EDITOR END */
@@ -1632,9 +1800,10 @@ $("areasBtn").addEventListener("click", () => openPrefs());
   const fLog = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   pop.append(h("div", { class: "log-top" }, h("h2", null, "What's new"),
     h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Close", onclick: () => setOpen(false) }, "Close")),
+    h("p", { class: "log-run", id: "lastRun" }, "Event closures and traffic, Cape Town + 80 km. Sources are checked every morning."),
     ...CHANGELOG.map(([d, items]) => h("div", null, h("h3", null, fLog.format(new Date(d + "T12:00:00Z"))), h("ul", null, items.map(t => h("li", null, t))))),
     h("p", { style: "margin:0;font-size:.88rem;color:var(--muted)" }, "Ideas or problems? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), "."));
-  function setOpen(open) { pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (!open) btn.focus({ preventScroll: true }); }
+  function setOpen(open) { pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) pop.scrollTop = 0; else btn.focus({ preventScroll: true }); }
   btn.addEventListener("click", (e) => { e.stopPropagation(); setOpen(pop.hidden); });
   document.addEventListener("click", (e) => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) setOpen(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !pop.hidden) setOpen(false); });

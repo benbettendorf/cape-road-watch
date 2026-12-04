@@ -95,7 +95,7 @@ def build(s, loader):
 #rw input::placeholder, #rw textarea::placeholder { text-transform: none; letter-spacing: normal; }
 #rw th, #rw td { border: 0; border-bottom: 1px solid var(--line); padding: 6px 8px; background: none; }
 #rw p { letter-spacing: normal; }
-#rw .brand h1, #rw section > h2, #rw .ongo-head, #rw .sev { text-transform: uppercase; }
+#rw .brand h1 { text-transform: uppercase; }
 #rw button { text-transform: none; letter-spacing: normal; box-shadow: none; min-height: 0; white-space: normal; text-align: left; font-weight: inherit; transition: none; }
 #rw .viewtabs button, #rw .seg button, #rw .btn { text-align: center; }
 #rw .rw-credit { color: var(--muted); }

@@ -103,8 +103,8 @@ html, body { margin: 0; background: var(--bg); }
 #rw .seg button, #rw .search { border-radius: 999px; }
 #rw .search { padding: 9px 16px; }
 @media (max-width: 560px) {
-  #rw #catSeg, #rw #rangeSeg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
-  #rw #catSeg::-webkit-scrollbar, #rw #rangeSeg::-webkit-scrollbar { display: none; }
+  #rw .cat-chips, #rw #rangeSeg { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  #rw .cat-chips::-webkit-scrollbar, #rw #rangeSeg::-webkit-scrollbar { display: none; }
   #rw .seg button { flex: none; min-height: 40px; padding: 6px 14px; }
 }
 #rw .install-tip { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin: 0 auto; display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; padding: 14px 14px 12px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 20px; background: rgba(255, 255, 255, 0.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); animation: rwTipIn 0.35s ease-out; }
