@@ -11,6 +11,13 @@
   Cache-Control: no-cache
 /index.html
   Cache-Control: no-cache
+/about
+  Cache-Control: no-cache
+/about.html
+  Cache-Control: no-cache
+/cal/*
+  Content-Type: text/calendar; charset=utf-8
+  Cache-Control: public, max-age=600
 /sw.js
   Cache-Control: no-cache
 /manifest.webmanifest

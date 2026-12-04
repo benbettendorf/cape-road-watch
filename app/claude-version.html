@@ -189,6 +189,8 @@ th { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; colo
 td.t { font-family: var(--font-data); white-space: nowrap; font-size: 0.8rem; }
 .callout { font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cal-add { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cal-lab { font-size: .9rem; color: var(--muted); }
 .mono { font-family: var(--font-data); }
 
 /* Editor */
@@ -528,6 +530,11 @@ const CAT_GROUPS = [
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
+  ["2026-12-04", [
+    "Add to calendar: open any event and add it to Apple Calendar, Outlook or Google Calendar, with a reminder the evening before.",
+    "New About and privacy page, linked at the bottom of the app.",
+    "On phones, a short pop-up now shows how to add the app to your home screen."
+  ]],
   ["2026-12-02", [
     "Opened the link inside Facebook, Instagram or another app? The page now tells you how to open it in Safari or Chrome, so you can add it to your home screen.",
     "\u201cInstall the app\u201d at the bottom of the page shows how to add it to your home screen any time."
@@ -1347,6 +1354,39 @@ async function shareEvent(m) {
   try { await navigator.clipboard.writeText(text + "\n" + url); toast("Link copied. Paste it into WhatsApp or a message."); }
   catch { window.prompt("Copy this link:", url); }
 }
+// Add to calendar: Apple and Outlook use the .ics file the site builds for each event; Google gets a prefilled link.
+const calFileUrl = (m) => SITE_URL + "cal/" + encodeURIComponent(m.id) + ".ics";
+function calDetails(m) {
+  const lines = [];
+  if (m.advice) lines.push(m.advice);
+  const cl = (m.closures || []).map(c => "- " + [c.road, c.section].filter(Boolean).join(", "));
+  if (cl.length) lines.push("Road closures:\n" + cl.join("\n"));
+  if (m.dateNote) lines.push("Times: " + m.dateNote);
+  lines.push("Latest details: " + eventLink(m));
+  const t = lines.join("\n\n");
+  return t.length > 1500 ? t.slice(0, 1450) + "...\n\nLatest details: " + eventLink(m) : t;
+}
+function googleCalUrl(m) {
+  const utc = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const ymd = (d) => dayKey(d).replace(/-/g, "");
+  const s = m.ds || m.s, e = m.de || m.e || s;
+  const dates = m.allDay ? ymd(s) + "/" + ymd(new Date(startOfDaySAST(e).getTime() + DAY)) : utc(s) + "/" + utc(e);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: m.title, dates, details: calDetails(m), location: m.venue || ZONES[m.zone] || "Cape Town", ctz: "Africa/Johannesburg" });
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+function calButton(m) {
+  const wrap = h("span", { class: "cal-add" });
+  const btn = h("button", { class: "btn btn-quiet", type: "button", "aria-expanded": "false" }, "Add to calendar");
+  btn.onclick = () => {
+    wrap.replaceChildren(
+      h("span", { class: "cal-lab" }, "Add to:"),
+      h("a", { class: "btn btn-quiet", href: calFileUrl(m), style: "text-decoration:none" }, "Apple or Outlook"),
+      h("a", { class: "btn btn-quiet", href: googleCalUrl(m), target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Google Calendar"));
+    const first = wrap.querySelector("a"); if (first) first.focus();
+  };
+  wrap.append(btn);
+  return wrap;
+}
 function eventBody(m) {
   const b = h("div", { class: "ev-body" });
   if (m.advice) b.append(h("div", null, h("h4", null, "What to expect"), h("p", null, m.advice)));
@@ -1385,6 +1425,7 @@ function eventBody(m) {
     h("ul", null, m.sources.filter(s => /^https?:\/\//.test(s.url || "")).map(s => h("li", null, h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name || s.url))))));
   const go = h("div", { class: "actions" },
     h("button", { class: "btn", type: "button", onclick: () => shareEvent(m) }, "Share"),
+    m.s ? calButton(m) : null,
     m.lat != null && m.lng != null ? h("a", { class: "btn btn-quiet", href: "https://www.google.com/maps/dir/?api=1&destination=" + m.lat + "," + m.lng, target: "_blank", rel: "noopener", style: "text-decoration:none" }, "Directions") : null);
   b.append(go);
   if (canWrite) {
@@ -1432,6 +1473,7 @@ function renderFooter() {
   f.append("Disruption levels: ", ...[0, 1, 2, 3, 4, 5].flatMap(l => [sevPill(l), " "]),
     h("br"), "Times are South African time. Events come from City of Cape Town releases, venue and organiser sites, ticketing sites and news, checked every morning. Always follow road signs and traffic officers on the day.");
   f.append(h("br"), h("br"), "Suggestions or something wrong? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), ".");
+  f.append(h("br"), h("br"), h("a", { href: SITE_URL + "about" }, "About Cape Road Watch and privacy"));
   if (meta && meta.summary) f.append(h("br"), h("br"), "Last check: " + meta.summary);
 }
 

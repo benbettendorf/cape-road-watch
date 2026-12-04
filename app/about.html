@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en-ZA">
+<head>
+<meta charset="utf-8">
+<script>if (location.hostname.indexOf("www.") === 0) location.replace("https://caperoadwatch.co.za" + location.pathname + location.search + location.hash);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About Cape Road Watch and privacy</title>
+<meta name="description" content="What Cape Road Watch is, where its road closure and event information comes from, and how it handles your privacy. Free, no sign-up, no tracking cookies.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#f4c300">
+<link rel="canonical" href="https://caperoadwatch.co.za/about">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="/icons/favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cape Road Watch">
+<meta property="og:title" content="About Cape Road Watch">
+<meta property="og:description" content="Road closures, traffic and crowds from events in Cape Town, checked every morning. Free, no sign-up.">
+<meta property="og:url" content="https://caperoadwatch.co.za/about">
+<meta property="og:image" content="https://caperoadwatch.co.za/share.png">
+<meta property="og:locale" content="en_ZA">
+<style>
+@font-face { font-family: "Overpass"; font-weight: 800; font-display: swap; src: url(/fonts/overpass-latin-800-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 400; font-display: swap; src: url(/fonts/source-sans-3-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Source Sans 3"; font-weight: 600; font-display: swap; src: url(/fonts/source-sans-3-latin-600-normal.woff2) format("woff2"); }
+:root { color-scheme: light dark; --bg: #eceff2; --surface: #ffffff; --fg: #15191e; --muted: #5a6470; --line: #d3d8de; --yellow: #f4c300;
+  --lv0: #3d8fd6; --lv1: #2e9b55; --lv2: #e3b505; --lv3: #ef7a1f; --lv4: #d9302a; --lv5: #8a46c9; }
+@media (prefers-color-scheme: dark) { :root { --bg: #111418; --surface: #1a1e23; --fg: #e8ebee; --muted: #9ba5af; --line: #2d343c; } }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font: 17px/1.55 "Source Sans 3", "Segoe UI", system-ui, sans-serif; overflow-x: clip; }
+a { color: inherit; text-underline-offset: 2px; }
+.band { background: var(--yellow); color: #15191e; padding: calc(env(safe-area-inset-top, 0px) + 14px) max(5vw, 16px, env(safe-area-inset-right, 0px)) 14px max(5vw, 16px, env(safe-area-inset-left, 0px)); border-bottom: 1px solid rgba(17, 17, 17, 0.28); }
+.band .in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.band img { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.band .name { font: 800 20px/1 Overpass, "Arial Narrow", sans-serif; text-transform: uppercase; letter-spacing: 0.01em; text-decoration: none; }
+.band .back { margin-left: auto; font-weight: 600; border: 1.5px solid #15191e; border-radius: 999px; padding: 8px 14px; text-decoration: none; background: rgba(255, 255, 255, 0.3); min-height: 40px; display: inline-flex; align-items: center; }
+main { max-width: 760px; margin: 0 auto; padding: clamp(24px, 5vw, 48px) max(5vw, 16px, env(safe-area-inset-right, 0px)) 56px max(5vw, 16px, env(safe-area-inset-left, 0px)); }
+h1 { font: 800 clamp(32px, 6vw, 46px)/1.05 Overpass, "Arial Narrow", sans-serif; letter-spacing: -0.02em; margin: 0 0 14px; }
+.lede { font-size: 1.15rem; margin: 0 0 8px; }
+h2 { font: 800 1.3rem/1.15 Overpass, "Arial Narrow", sans-serif; margin: 40px 0 10px; letter-spacing: -0.01em; }
+p { margin: 0 0 12px; }
+ul { margin: 0 0 12px; padding-left: 1.2em; }
+li { margin-bottom: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; margin: 14px 0; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+.levels { display: grid; grid-template-columns: repeat(auto-fit, minmax(13em, 1fr)); gap: 8px; margin: 14px 0; padding: 0; list-style: none; }
+.levels li { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; font-size: 0.95rem; }
+.levels i { flex: none; width: 14px; height: 14px; border-radius: 4px; margin-top: 4px; }
+.levels b { display: block; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.toc a { display: inline-flex; min-height: 40px; align-items: center; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+.muted { color: var(--muted); font-size: 0.95rem; }
+footer { border-top: 1px solid var(--line); margin-top: 40px; padding-top: 16px; }
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <a href="/" aria-label="Cape Road Watch home"><img src="/icons/icon-192.png" alt=""></a>
+  <a class="name" href="/">Cape Road Watch</a>
+  <a class="back" href="/">Back to the app</a>
+</div></header>
+
+<main>
+  <h1>About Cape Road Watch</h1>
+  <p class="lede">Cape Road Watch warns you about road closures, traffic and crowds from events in Cape Town and up to about 80&nbsp;km around it, so you can leave earlier, take another route or stay away.</p>
+  <p>It was started by a frustrated Cape Town local who got tired of being caught unaware by major events and disruptions: a stadium crowd on the way home, a road race across your route, a march in town or roadworks nobody mentioned. Now it's all in one place, free, with no sign-up.</p>
+  <ul class="toc">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#levels">Disruption levels</a></li>
+    <li><a href="#guide">A guide, not official</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#contact">Get in touch</a></li>
+  </ul>
+
+  <h2 id="how">How it works</h2>
+  <p>Every morning, public sources are checked automatically for anything coming up in the next three months:</p>
+  <ul>
+    <li>City of Cape Town media releases and road-closure notices</li>
+    <li>Venue and ticketing calendars: DHL Stadium, Newlands, the CTICC, GrandWest, Kirstenbosch, Athlone Stadium and others</li>
+    <li>Road race, cycling and festival organisers</li>
+    <li>Event listings and news reports, including planned protests, strikes and roadworks</li>
+    <li>The City's film permit system, for film shoots in the City Centre</li>
+  </ul>
+  <p>Each event shows when the roads are affected, which roads close, what to expect and where the information came from. Closures marked as official come from the City's published lists. Where the list isn't out yet, the app shows the roads usually closed for that kind of event and says so.</p>
+  <p>Choose <b>My areas</b> to see only the parts of the city you live, work or drive through. High and extreme disruptions, like the Cycle Tour, show everywhere unless you turn that off.</p>
+
+  <h2 id="levels">Disruption levels</h2>
+  <ul class="levels">
+    <li><i style="background:var(--lv0)"></i><span><b>Clear</b>Nothing listed.</span></li>
+    <li><i style="background:var(--lv1)"></i><span><b>Minor</b>Small events, short roadworks, unconfirmed reports.</span></li>
+    <li><i style="background:var(--lv2)"></i><span><b>Low</b>Busier roads and parking near a venue: concerts, cricket, fairs.</span></li>
+    <li><i style="background:var(--lv3)"></i><span><b>Medium</b>Closures around a venue or peak-hour congestion: stadium matches, big conferences.</span></li>
+    <li><i style="background:var(--lv4)"></i><span><b>High</b>Big crowds and several closures: the Sevens, Festive Lights, SONA.</span></li>
+    <li><i style="background:var(--lv5)"></i><span><b>Extreme</b>Route closures that cut off suburbs: the Cycle Tour, Two Oceans, the Cape Town Marathon.</span></li>
+  </ul>
+
+  <h2 id="guide">A guide, not an official service</h2>
+  <div class="card">
+    <p>Cape Road Watch is independent. It isn't run by or linked to the City of Cape Town, the Western Cape Government, SANRAL, or any venue or event organiser.</p>
+    <p>The information is gathered automatically from public sources and can be incomplete, late or change at short notice. All times are South African time. On the day, always follow road signs, traffic officers and official announcements.</p>
+  </div>
+
+  <h2 id="privacy">Privacy</h2>
+  <p>In short: no account, no ads, no tracking cookies, and nothing about you is sent to us by the app. This section explains what that means under South Africa's Protection of Personal Information Act (POPIA).</p>
+
+  <div class="card">
+    <p><b>What the app doesn't collect.</b> No name, email address, phone number or location. The app never asks for your location, and there's nothing to sign up for.</p>
+  </div>
+  <div class="card">
+    <p><b>What's saved on your device only.</b> Your areas, the home-screen icon you picked, whether you've seen the install tip, and a copy of the latest events so the app works without signal. These stay in your browser on your phone or computer and are never sent to us. To remove them, clear this site's data in your browser settings or delete the app from your home screen.</p>
+  </div>
+  <div class="card">
+    <p><b>Visit counts.</b> We use Cloudflare Web Analytics to see how many people use the app. It doesn't use cookies or storage on your device, and doesn't identify or follow individual visitors. We only see totals, such as pages viewed and the country, browser and type of device visits come from.</p>
+  </div>
+  <div class="card">
+    <p><b>Hosting.</b> The site is hosted by Cloudflare. Like any web host, Cloudflare's servers handle your device's IP address to deliver pages and protect the site from attacks. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</p>
+  </div>
+  <div class="card">
+    <p><b>When you leave the app.</b> <b>Directions</b> opens Google Maps, <b>Add to calendar</b> with Google opens Google Calendar, and source links open other websites; their own privacy policies apply. Adding an event to Apple Calendar or Outlook downloads a calendar file to your device, and <b>Share</b> uses your phone's own share menu: we don't see what you share or with whom.</p>
+  </div>
+  <div class="card">
+    <p><b>If you email us.</b> We use your email address and message only to reply and to improve the app. We don't share or sell them, and we'll delete them if you ask.</p>
+  </div>
+  <div class="card">
+    <p><b>Your rights.</b> You can ask what personal information we hold about you (normally none, apart from any emails you've sent us), and ask us to correct or delete it, by emailing <a href="mailto:hello@caperoadwatch.co.za?subject=Privacy">hello@caperoadwatch.co.za</a>. If you're not happy with our answer, you can complain to the <a href="https://inforegulator.org.za/" rel="noopener">Information Regulator</a>.</p>
+  </div>
+  <p class="muted">If anything here changes, this page will be updated. Last updated 4 December 2026.</p>
+
+  <h2 id="contact">Get in touch</h2>
+  <p>Spotted a closure or event that's missing, something that's wrong, or have an idea? Email <a href="mailto:hello@caperoadwatch.co.za?subject=Cape%20Road%20Watch">hello@caperoadwatch.co.za</a>.</p>
+
+  <footer class="muted"><a href="/">Open Cape Road Watch</a> · caperoadwatch.co.za</footer>
+</main>
+</body>
+</html>

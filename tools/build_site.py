@@ -15,6 +15,8 @@ The site is the same app as the Obi page (built from app/claude-version.html), p
 Usage: python3 tools/build_site.py [OUTPUT_DIR]   (default: site)
 """
 import hashlib
+import re
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import shutil
@@ -23,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_public as bp  # noqa: E402
 
+SAST = timezone(timedelta(hours=2))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PWA = os.path.join(ROOT, "pwa")
 SITE_URL = "https://caperoadwatch.co.za/"
@@ -104,9 +107,16 @@ html, body { margin: 0; background: var(--bg); }
   #rw #catSeg::-webkit-scrollbar, #rw #rangeSeg::-webkit-scrollbar { display: none; }
   #rw .seg button { flex: none; min-height: 40px; padding: 6px 14px; }
 }
-#rw .install-tip { display: flex; gap: 10px 14px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); padding: 12px 14px; }
-#rw .install-tip img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
-#rw .install-tip p { margin: 0; flex: 1 1 200px; min-width: 0; font-size: 0.92rem; }
+#rw .install-tip { position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); max-width: 440px; margin: 0 auto; display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; padding: 14px 14px 12px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 20px; background: rgba(255, 255, 255, 0.86); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28); animation: rwTipIn 0.35s ease-out; }
+#rw .install-tip img { width: 44px; height: 44px; border-radius: 11px; flex: none; }
+#rw .install-tip p { margin: 0; flex: 1 1 180px; min-width: 0; font-size: 0.95rem; line-height: 1.35; padding-right: 26px; }
+#rw .install-tip .tip-x { position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; text-align: center; cursor: pointer; border-radius: 999px; }
+#rw .install-tip .tip-btns { display: flex; gap: 8px; margin-left: auto; }
+#rw .install-tip[data-arrow]::after { content: ""; position: absolute; bottom: -9px; width: 18px; height: 18px; background: inherit; border-right: 1px solid rgba(255, 255, 255, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.7); transform: rotate(45deg); }
+#rw .install-tip[data-arrow="right"]::after { right: 26px; }
+#rw .install-tip[data-arrow="centre"]::after { left: calc(50% - 9px); }
+@keyframes rwTipIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { #rw .install-tip { animation: none; } }
 #rw .icon-pick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); }
 #rw .icon-pick button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 4px 12px 4px 4px; min-height: 40px; cursor: pointer; font-size: 0.85rem; }
 #rw .icon-pick button img { width: 30px; height: 30px; border-radius: 8px; }
@@ -118,6 +128,8 @@ html, body { margin: 0; background: var(--bg); }
   #rw .band { background: rgba(244, 195, 0, 0.84); }
   #rw .viewtabs { background: rgba(32, 37, 43, 0.6); border-color: rgba(255, 255, 255, 0.14); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12); }
   #rw .viewtabs button[aria-pressed="true"] { background: rgba(244, 195, 0, 0.26); }
+  #rw .install-tip { background: rgba(32, 37, 43, 0.9); border-color: rgba(255, 255, 255, 0.14); }
+  #rw .install-tip[data-arrow]::after { border-color: rgba(255, 255, 255, 0.14); }
 }
 '''
 
@@ -145,7 +157,7 @@ function iconPicker() {
   }
   return box;
 }
-// Install prompts. Phones get a one-time card; "Install the app" at the bottom brings it back.
+// Install prompts. Phones get a one-time pop-up a few seconds after the first visit; "Install the app" at the bottom brings it back.
 const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 const UA = navigator.userAgent;
 const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -153,11 +165,16 @@ const IOS = /iphone|ipad|ipod/i.test(UA) || (navigator.platform === "MacIntel" &
 const IN_APP = /FBAN|FBAV|FB_IAB|FBIOS|Instagram|WhatsApp|Messenger|LinkedInApp|Snapchat|TikTok|musical_ly|Line\\/|MicroMessenger|; wv\\)/i.test(UA);
 const PHONE = matchMedia("(max-width: 820px) and (pointer: coarse)").matches;
 let deferredPrompt = null;
+// Safari on iOS 26 hides Share behind the ••• button (Compact layout, the default). Other iPhone browsers show Share in their own bar.
+const SAFARI_VER = (/Version\\/(\\d+)/.exec(UA) || [])[1] * 1 || 0;
+const IOS_SAFARI = IOS && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\\//.test(UA) && !IN_APP;
 function installText() {
   if (IN_APP) return IOS
     ? "To add Cape Road Watch to your home screen, open this page in Safari first: use this app's menu (often \\u2022\\u2022\\u2022), then \\u201cOpen in Safari\\u201d or \\u201cOpen in browser\\u201d."
     : "To add Cape Road Watch to your home screen, open this page in Chrome first: use this app's menu (\\u22ee), then \\u201cOpen in Chrome\\u201d or \\u201cOpen in browser\\u201d.";
-  if (IOS) return "Add Cape Road Watch to your home screen: tap the Share button, then \\u201cAdd to Home Screen\\u201d.";
+  if (IOS_SAFARI && SAFARI_VER >= 26) return "Add Cape Road Watch to your home screen: tap \\u2022\\u2022\\u2022 below, then Share, then \\u201cAdd to Home Screen\\u201d.";
+  if (IOS_SAFARI) return "Add Cape Road Watch to your home screen: tap the Share button below, then \\u201cAdd to Home Screen\\u201d.";
+  if (IOS) return "Add Cape Road Watch to your home screen: tap the Share button (or open the menu, then Share), then \\u201cAdd to Home Screen\\u201d.";
   if (deferredPrompt) return "Add Cape Road Watch to your home screen for quick access, even with no signal.";
   return "Add Cape Road Watch to your home screen: open your browser's menu (\\u22ee), then \\u201cAdd to Home screen\\u201d or \\u201cInstall app\\u201d.";
 }
@@ -167,23 +184,27 @@ async function runPrompt() {
   deferredPrompt = null;
   e.prompt(); try { await e.userChoice; } catch (err) {}
 }
-function showTip(scroll) {
+function showTip() {
   const old = document.querySelector(".install-tip"); if (old) old.remove();
   const el = document.createElement("section");
-  el.className = "install-tip"; el.setAttribute("aria-label", "Add to home screen");
+  el.className = "install-tip"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Add to home screen");
+  // Point at Safari's own bar below the page: ••• sits at the bottom right on iOS 26, Share in the middle before that.
+  if (IOS_SAFARI) el.dataset.arrow = SAFARI_VER >= 26 ? "right" : "centre";
   const img = document.createElement("img"); img.src = ICONS[iconChoice()].img; img.alt = "";
   const p = document.createElement("p"); p.textContent = installText();
-  el.append(img, p, iconPicker());
+  const close = () => { tipDone(); el.remove(); };
+  const x = document.createElement("button"); x.type = "button"; x.className = "tip-x"; x.setAttribute("aria-label", "Close"); x.textContent = "\\u00d7"; x.onclick = close;
+  el.append(img, p, x, iconPicker());
+  const btns = document.createElement("div"); btns.className = "tip-btns";
   if (deferredPrompt && !IN_APP) {
     const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-sign"; b.textContent = "Install";
-    b.onclick = async () => { await runPrompt(); tipDone(); el.remove(); };
-    el.append(b);
+    b.onclick = async () => { await runPrompt(); close(); };
+    btns.append(b);
   }
-  const x = document.createElement("button"); x.type = "button"; x.className = "btn btn-quiet"; x.textContent = "Not now";
-  x.onclick = () => { tipDone(); el.remove(); }; el.append(x);
-  const main = document.querySelector("#rw main, #rw .rw-main"); if (!main) return;
-  main.prepend(el);
-  if (scroll) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  const n = document.createElement("button"); n.type = "button"; n.className = "btn btn-quiet"; n.textContent = "Not now"; n.onclick = close;
+  btns.append(n); el.append(btns);
+  (document.getElementById("rw") || document.body).append(el);
+  document.addEventListener("keydown", function esc(ev) { if (ev.key === "Escape" && el.isConnected) { close(); document.removeEventListener("keydown", esc); } });
 }
 function addPicker() {
   if (STANDALONE || document.querySelector(".icon-pick-wrap")) return;
@@ -191,7 +212,7 @@ function addPicker() {
   const wrap = document.createElement("div"); wrap.className = "wrap icon-pick-wrap";
   const inst = document.createElement("button"); inst.type = "button"; inst.className = "btn btn-quiet install-link"; inst.id = "installLink";
   inst.textContent = "Install the app"; inst.hidden = !PHONE;
-  inst.onclick = () => { if (deferredPrompt && !IN_APP) runPrompt(); else showTip(true); };
+  inst.onclick = () => { if (deferredPrompt && !IN_APP) runPrompt(); else showTip(); };
   wrap.append(inst, iconPicker());
   foot.parentNode.after(wrap);
 }
@@ -201,16 +222,18 @@ addPicker();
   if (STANDALONE) return;
   let done = false; try { done = localStorage.getItem("rw.installTip") === "done"; } catch (e) {}
   const auto = PHONE && !done;
+  const t0 = Date.now(), DELAY = 4000;
+  const later = () => setTimeout(() => { if (!document.querySelector(".install-tip")) showTip(); }, Math.max(0, DELAY - (Date.now() - t0)));
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault(); deferredPrompt = e;
     const link = document.getElementById("installLink"); if (link) link.hidden = false;
-    if (auto && !IN_APP) showTip(false);
+    if (auto && !IN_APP) later();
   });
   window.addEventListener("appinstalled", () => {
     tipDone(); deferredPrompt = null;
     document.querySelectorAll(".install-tip, #installLink").forEach((n) => n.remove());
   });
-  if (auto && (IOS || IN_APP)) showTip(false);
+  if (auto && (IOS || IN_APP)) later();
 })();
 </script>
 '''
@@ -268,6 +291,79 @@ def head(font_css):
 '''
 
 
+def ics_text(t):
+    return str(t).replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\n").replace("\n", "\\n")
+
+
+def ics_fold(line):
+    """Fold a content line at 75 octets (RFC 5545)."""
+    out, cur = [], b""
+    for ch in line:
+        c = ch.encode("utf-8")
+        if len(cur) + len(c) > (75 if not out else 74):
+            out.append(cur.decode("utf-8"))
+            cur = b""
+        cur += c
+    out.append(cur.decode("utf-8"))
+    return "\r\n ".join(out)
+
+
+def parse_iso(value):
+    if not value:
+        return None
+    try:
+        d = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=SAST)
+    except ValueError:
+        return None
+
+
+def event_ics(eid, ev, stamp):
+    """One calendar file per event: the road-impact window, the advice and closures, a reminder at 18:00 the evening before."""
+    start = parse_iso(ev.get("disruptStart")) or parse_iso(ev.get("start"))
+    if not start:
+        return None
+    s_ev = parse_iso(ev.get("start"))
+    if s_ev and start > s_ev:
+        start = s_ev
+    end = parse_iso(ev.get("disruptEnd")) or parse_iso(ev.get("end"))
+    e_ev = parse_iso(ev.get("end"))
+    if end and e_ev and end < e_ev:
+        end = e_ev
+    if not end or end <= start:
+        end = start + timedelta(hours=3)
+    link = SITE_URL + "#e/" + eid
+    lines = []
+    if ev.get("advice"):
+        lines.append(ev["advice"])
+    roads = ["- " + ", ".join(x for x in (c.get("road"), c.get("section")) if x) for c in ev.get("closures") or [] if c.get("road")]
+    if roads:
+        lines.append("Road closures:\n" + "\n".join(roads))
+    if ev.get("dateNote"):
+        lines.append("Times: " + ev["dateNote"])
+    lines.append("Latest details: " + link)
+    utc = lambda d: d.astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cape Road Watch//caperoadwatch.co.za//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+            "BEGIN:VEVENT", f"UID:{eid}@caperoadwatch.co.za", "DTSTAMP:" + utc(stamp)]
+    if ev.get("allDay"):
+        s_day = start.astimezone(SAST).date()
+        e_day = end.astimezone(SAST).date() + timedelta(days=1)
+        body += [f"DTSTART;VALUE=DATE:{s_day:%Y%m%d}", f"DTEND;VALUE=DATE:{e_day:%Y%m%d}"]
+    else:
+        body += ["DTSTART:" + utc(start), "DTEND:" + utc(end)]
+    body += ["SUMMARY:" + ics_text(ev.get("title", "Cape Road Watch")),
+             "DESCRIPTION:" + ics_text("\n\n".join(lines)),
+             "URL:" + link]
+    if ev.get("venue"):
+        body.append("LOCATION:" + ics_text(ev["venue"]))
+    if ev.get("lat") is not None and ev.get("lng") is not None:
+        body.append(f"GEO:{float(ev['lat']):.5f};{float(ev['lng']):.5f}")
+    remind = datetime.combine(start.astimezone(SAST).date() - timedelta(days=1), datetime.min.time(), SAST).replace(hour=18)
+    body += ["BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + ics_text("Tomorrow: " + ev.get("title", "road disruption") + ". Check Cape Road Watch for closures."),
+             "TRIGGER;VALUE=DATE-TIME:" + utc(remind), "END:VALARM", "END:VEVENT", "END:VCALENDAR"]
+    return "\r\n".join(ics_fold(l) for l in body) + "\r\n"
+
+
 def main(out_dir="site"):
     out = os.path.join(ROOT, out_dir) if not os.path.isabs(out_dir) else out_dir
     if os.path.exists(out):
@@ -304,7 +400,29 @@ def main(out_dir="site"):
         if os.path.exists(p):
             shutil.copy2(p, os.path.join(out, name))
 
-    # Sitemap (one page), dated by the latest event data
+    # About and privacy page
+    shutil.copy2(os.path.join(ROOT, "app", "about.html"), os.path.join(out, "about.html"))
+
+    # Calendar files, one per event
+    cal_dir = os.path.join(out, "cal")
+    os.makedirs(cal_dir)
+    stamp = datetime.now(timezone.utc).replace(microsecond=0)
+    n_cal = 0
+    try:
+        with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
+            for item in json.load(f).get("events", []):
+                eid = str(item.get("id", ""))
+                if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,120}", eid):
+                    continue
+                text = event_ics(eid, item.get("data") or {}, stamp)
+                if text:
+                    with open(os.path.join(cal_dir, eid + ".ics"), "w", encoding="utf-8", newline="") as g:
+                        g.write(text)
+                    n_cal += 1
+    except (OSError, ValueError) as err:
+        print("Calendar files skipped:", err)
+
+    # Sitemap, dated by the latest event data
     lastmod = None
     try:
         with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
@@ -313,7 +431,8 @@ def main(out_dir="site"):
         pass
     with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                f'  <url><loc>{SITE_URL}</loc>' + (f'<lastmod>{lastmod}</lastmod>' if lastmod else '') + '<changefreq>daily</changefreq></url>\n</urlset>\n')
+                f'  <url><loc>{SITE_URL}</loc>' + (f'<lastmod>{lastmod}</lastmod>' if lastmod else '') + '<changefreq>daily</changefreq></url>\n'
+                f'  <url><loc>{SITE_URL}about</loc><changefreq>monthly</changefreq></url>\n</urlset>\n')
 
     # Service worker: a new version whenever the app files change, so phones pick up updates
     shell = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png", "/icons/favicon.svg"] + \
@@ -327,7 +446,7 @@ def main(out_dir="site"):
         f.write(sw)
 
     total = sum(os.path.getsize(os.path.join(dp, fn)) for dp, _, fns in os.walk(out) for fn in fns)
-    print(f"Built {out}: index.html {len(page):,} characters, {total / 1024:.0f} KB in total")
+    print(f"Built {out}: index.html {len(page):,} characters, {n_cal} calendar files, {total / 1024:.0f} KB in total")
 
 
 if __name__ == "__main__":
