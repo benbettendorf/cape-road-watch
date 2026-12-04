@@ -433,7 +433,14 @@ section > h2 { font-size: 1.1rem; text-transform: none; letter-spacing: 0; color
 .cal-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
 .tool-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 6px; border: 0; background: none; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: 0.92rem; cursor: pointer; }
 .tool-btn:hover, .tool-btn[aria-expanded="true"], .tool-btn.on { color: var(--fg); }
-.cat-chips { margin-top: 6px; }
+.cat-chips { margin-top: 0; }
+.fpanel { display: grid; gap: 6px; margin-top: 4px; padding: 10px 0 2px; border-top: 1px solid var(--line); min-width: 0; }
+.fp-label { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-top: 2px; }
+.lvl-chips button { display: inline-flex; align-items: center; gap: 6px; }
+.lvl-dot { width: 9px; height: 9px; border-radius: 999px; background: var(--c); flex: none; }
+.seg button[aria-pressed="true"] .lvl-dot { box-shadow: 0 0 0 2px var(--bg); }
+.fp-clear { justify-self: start; color: var(--link); padding: 0; }
+#ftools .fpanel { margin-bottom: 4px; }
 .cal-legend { margin-top: 6px; }
 .cal-note { margin: 8px 2px 0; }
 @media (max-width: 560px) {
@@ -640,6 +647,8 @@ const CAT_GROUPS = [
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
   ["2026-12-04", [
+    "Filter by disruption level: tap Filter and choose Low, Medium or High and up. Your choice is remembered on this device.",
+    "The List tab no longer has a Past option.",
     "A cleaner look: one line at the top with search and My areas, shorter event rows (tap one for what to expect, the roads and Share, Add to calendar and Directions), and Next 3 days and Busy days folded away until you tap them.",
     "Search any event, road, venue or suburb with the magnifying glass at the top.",
     "Today's events are listed under the calendar, so the Today and Tomorrow lines at the top are gone. By area, next 7 days is now in the Map tab, and What's new is at the bottom of the page.",
@@ -687,7 +696,7 @@ const CHANGELOG = [
 const LEVELS = { 0: "Clear", 1: "Minor", 2: "Low", 3: "Medium", 4: "High", 5: "Extreme" };
 const HOUR = 3600e3, DAY = 24 * HOUR;
 
-const state = { searching: false, fOpen: false, keyOpen: false, soonOpen: false, busyOpen: false, range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list", "film"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, filmDay: null, filmOpen: new Set(), ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
+const state = { minLevel: [2, 3, 4].includes(Number(lsGet("rw.minLevel"))) ? Number(lsGet("rw.minLevel")) : 0, searching: false, fOpen: false, keyOpen: false, soonOpen: false, busyOpen: false, range: "30", cat: "all", zone: null, q: "", open: new Set(), showHidden: false, view: ["map", "list", "film"].includes(lsGet("rw.view2")) ? lsGet("rw.view2") : "calendar", mapDay: null, filmDay: null, filmOpen: new Set(), ongoOpen: null, ongoExp: false, month: null, sel: null, mine: true, mapView: ["city", "metro", "region"].includes(lsGet("rw.mapView")) ? lsGet("rw.mapView") : "metro" };
 const ZONE_HINTS = {
   cbd: "CBD, Foreshore, Bo-Kaap, Gardens, District Six", greenpoint: "Green Point, Mouille Point, V&A Waterfront, De Waterkant",
   atlantic: "Sea Point to Camps Bay, Llandudno, Hout Bay", southern: "Observatory to Tokai: Newlands, Claremont, Wynberg, Constantia",
@@ -783,6 +792,7 @@ function filmShown() {
   if (state.mine && prefs.zones.length && !prefs.zones.includes("cbd")) return false;
   if (state.zone && state.zone !== "cbd") return false;
   if (state.cat !== "all" && state.cat !== "filming") return false;
+  if (state.minLevel > 2) return false; // film shoots are Minor or Low at most
   const q = state.q.trim().toLowerCase();
   return !q || "filming film shoots city centre".includes(q);
 }
@@ -1025,6 +1035,7 @@ let deepLinkDone = false;
 function matchesFilters(m, ignoreZone) {
   const group = CAT_GROUPS.find(g => g[0] === state.cat);
   if (group && group[2] && !group[2].includes(m.category)) return false;
+  if (state.minLevel && m.impact < state.minLevel) return false;
   if (!ignoreZone && state.zone && m.zone !== state.zone) return false;
   return matchesQuery(m);
 }
@@ -1036,10 +1047,25 @@ function matchesQuery(m) {
 }
 // Filter and Key controls: a button each, opening the category chips or the colour key.
 function toolIcon(d) { return sv("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "aria-hidden": "true" }, sv("path", { d })); }
+const LEVEL_STEPS = [[0, "All levels"], [2, "Low and up"], [3, "Medium and up"], [4, "High and up"]];
 function filterButton() {
   const g = CAT_GROUPS.find(x => x[0] === state.cat);
-  return h("button", { type: "button", class: "tool-btn" + (state.cat !== "all" ? " on" : ""), "aria-expanded": String(state.fOpen), onclick: () => { state.fOpen = !state.fOpen; render(); } },
-    toolIcon("M4 6h16M7 12h10M10 18h4"), "Filter: " + (state.cat === "all" || !g ? "all events" : g[1]));
+  const parts = [];
+  if (state.minLevel) parts.push(LEVEL_STEPS.find(x => x[0] === state.minLevel)[1]);
+  if (state.cat !== "all" && g) parts.push(g[1]);
+  return h("button", { type: "button", class: "tool-btn" + (parts.length ? " on" : ""), "aria-expanded": String(state.fOpen), onclick: () => { state.fOpen = !state.fOpen; render(); } },
+    toolIcon("M4 6h16M7 12h10M10 18h4"), "Filter: " + (parts.length ? parts.join(" · ") : "all events"));
+}
+// The Filter panel: how big a disruption (a threshold, so "Medium and up" keeps Medium, High and Extreme), then the type.
+function filterPanel() {
+  const lv = h("div", { class: "seg lvl-chips", role: "group", "aria-label": "Disruption level" });
+  for (const [v, l] of LEVEL_STEPS)
+    lv.append(h("button", { type: "button", "data-l": v || null, "aria-pressed": String(state.minLevel === v), onclick: () => { state.minLevel = v; lsSet("rw.minLevel", String(v)); render(); } },
+      v ? h("i", { class: "lvl-dot", "aria-hidden": "true" }) : null, l));
+  const panel = h("div", { class: "fpanel" }, h("div", { class: "fp-label" }, "Disruption level"), lv, h("div", { class: "fp-label" }, "Type of event"), catChips());
+  if (state.minLevel || state.cat !== "all")
+    panel.append(h("button", { type: "button", class: "tool-btn fp-clear", onclick: () => { state.minLevel = 0; lsSet("rw.minLevel", "0"); state.cat = "all"; render(); } }, "Clear filters"));
+  return panel;
 }
 function catChips() {
   const cs = h("div", { class: "seg cat-chips", role: "group", "aria-label": "Show only" });
@@ -1069,10 +1095,10 @@ function renderList(all, now) {
   const isList = state.view === "list" || searching;
   $("filters").hidden = state.view === "calendar" && !searching;
   const rs = $("rangeSeg"); rs.hidden = !isList || searching; rs.replaceChildren();
-  for (const [v, l] of [["7", "7 days"], ["30", "30 days"], ["90", "3 months"], ["all", "All upcoming"], ["past", "Past"]])
+  for (const [v, l] of [["7", "7 days"], ["30", "30 days"], ["90", "3 months"], ["all", "All upcoming"]])
     rs.append(h("button", { type: "button", "aria-pressed": String(state.range === v), onclick: () => { state.range = v; render(); } }, l));
   const ft = $("ftools"); ft.replaceChildren();
-  if (!searching) { ft.append(h("div", { class: "cal-tools" }, filterButton())); if (state.fOpen) ft.append(catChips()); }
+  if (!searching && state.view !== "calendar") { ft.append(h("div", { class: "cal-tools" }, filterButton())); if (state.fOpen) ft.append(filterPanel()); }
 
   $("list").hidden = !isList; $("cal").hidden = isList;
   if (!searching && state.view === "calendar") { renderCalendar(all.filter(m => matchesFilters(m)), now); return; }
@@ -1100,7 +1126,7 @@ function renderList(all, now) {
   }
 
   const box = $("list"); box.replaceChildren();
-  if (!list.length) { box.append(h("div", { class: "notice" }, searching ? "Nothing coming up matches “" + state.q.trim() + "”. Try a road, venue or suburb." : "No events match these filters.")); return; }
+  if (!list.length) { box.append(h("div", { class: "notice" }, searching ? "Nothing coming up matches “" + state.q.trim() + "”. Try a road, venue or suburb." : "No events match these filters. Tap Filter to change them.")); return; }
   const todayK = dayKey(new Date(now));
   const ongL = state.range === "past" || searching ? [] : list.filter(m => isOngoing(m) && m.ds.getTime() <= now);
   renderOngoing(box, ongL);
@@ -1149,7 +1175,7 @@ function renderCalendar(list, now) {
   for (const w of ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]) grid.append(h("div", { class: "cal-wd" }, h("span", { class: "wd-l" }, w), h("span", { class: "wd-s", "aria-hidden": "true" }, w[0])));
   for (let i = 0; i < lead; i++) grid.append(h("div"));
   const showFilm = filmShown();
-  const filmDays = new Map(showFilm ? filmItems().filter(f => f.k >= todayK && f.k.slice(0, 7) === state.month).map(f => [f.k, f]) : []);
+  const filmDays = new Map(showFilm ? filmItems().filter(f => f.k >= todayK && f.k.slice(0, 7) === state.month && f.impact >= state.minLevel).map(f => [f.k, f]) : []);
   for (let d = 1; d <= days; d++) {
     const k = state.month + "-" + String(d).padStart(2, "0");
     const evs = byDay.get(k) || [];
@@ -1167,7 +1193,7 @@ function renderCalendar(list, now) {
   card.append(h("div", { class: "cal-tools" }, filterButton(),
     h("button", { type: "button", class: "tool-btn", "aria-expanded": String(state.keyOpen), onclick: () => { state.keyOpen = !state.keyOpen; render(); } },
       sv("svg", { width: 16, height: 16, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2.2, "stroke-linecap": "round", "aria-hidden": "true" }, sv("circle", { cx: 12, cy: 12, r: 9 }), sv("path", { d: "M12 11v6M12 7.5v.5" })), "Key")));
-  if (state.fOpen) card.append(catChips());
+  if (state.fOpen) card.append(filterPanel());
   if (state.keyOpen) card.append(h("div", { class: "cal-legend" }, ...[0, 1, 2, 3, 4, 5].map(sevPill), filmPill()));
   box.append(card);
   const note = h("p", { class: "count cal-note" });
