@@ -374,8 +374,8 @@ def main(out_dir="site"):
     for link in GOOGLE_FONT_LINKS:
         src = bp.rep(src, link, "")
     body = bp.build(src, SITE_LOADER)
-    body = bp.rep(body, '$("lastRun").textContent = "Sources checked " + (d ? fStamp.format(d) : "recently");',
-                  '$("lastRun").textContent = "Sources checked " + (d ? fStamp.format(d) : "recently") + (window.__rwOffline ? " · offline, showing saved events" : "");')
+    body = bp.rep(body, '$("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently");',
+                  '$("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently") + (window.__rwOffline ? " · offline, showing saved events" : "");')
 
     font_css = "\n".join(
         f'@font-face {{ font-family: "{fam}"; font-style: normal; font-weight: {w}; font-display: swap; src: url(/fonts/{f}) format("woff2"); }}'

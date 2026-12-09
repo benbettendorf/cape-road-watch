@@ -505,6 +505,8 @@ footer { padding-block: 8px 32px; text-align: center; }
 .foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 0.92rem; }
 .foot-links a, .foot-links .log-link { color: var(--muted); font-family: var(--font-body); font-size: 0.92rem; font-weight: 400; min-height: 40px; display: inline-flex; align-items: center; }
 .log-run { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.foot-run { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.foot-run:empty { display: none; }
 </style>
 
 <header class="band">
@@ -559,6 +561,7 @@ footer { padding-block: 8px 32px; text-align: center; }
     <a href="https://caperoadwatch.co.za/about">About and privacy</a>
     <a href="mailto:hello@caperoadwatch.co.za?subject=Cape%20Road%20Watch">hello@caperoadwatch.co.za</a>
   </nav>
+  <p class="foot-run" id="lastRun"></p>
 </footer></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><pattern id="rcStripe" patternUnits="userSpaceOnUse" width="5" height="5" patternTransform="rotate(45)"><rect width="5" height="5" fill="#f26a1b"/><rect width="2.4" height="5" fill="#ffffff"/></pattern></defs></svg>
 
@@ -646,6 +649,9 @@ const CAT_GROUPS = [
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
+  ["2026-12-09", [
+    "The bottom of the page shows when the events were last updated."
+  ]],
   ["2026-12-04", [
     "Filter by disruption level: tap Filter and choose Low, Medium or High and up. Your choice is remembered on this device.",
     "The List tab no longer has a Past option.",
@@ -1658,7 +1664,7 @@ function jumpTo(id) {
 function renderFooter() {
   if (meta && meta.lastRun) {
     const d = toDate(meta.lastRun);
-    $("lastRun").textContent = "Sources checked " + (d ? fStamp.format(d) : "recently");
+    $("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently");
   }
 }
 
@@ -1826,7 +1832,7 @@ $("areasBtn").addEventListener("click", () => openPrefs());
   const fLog = new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   pop.append(h("div", { class: "log-top" }, h("h2", null, "What's new"),
     h("button", { class: "btn btn-quiet", type: "button", "aria-label": "Close", onclick: () => setOpen(false) }, "Close")),
-    h("p", { class: "log-run", id: "lastRun" }, "Event closures and traffic, Cape Town + 80 km. Sources are checked every morning."),
+    h("p", { class: "log-run" }, "Event closures and traffic, Cape Town + 80 km. Sources are checked every morning."),
     ...CHANGELOG.map(([d, items]) => h("div", null, h("h3", null, fLog.format(new Date(d + "T12:00:00Z"))), h("ul", null, items.map(t => h("li", null, t))))),
     h("p", { style: "margin:0;font-size:.88rem;color:var(--muted)" }, "Ideas or problems? Email ", h("a", { href: "mailto:" + SUPPORT_EMAIL + "?subject=Cape%20Road%20Watch" }, SUPPORT_EMAIL), "."));
   function setOpen(open) { pop.hidden = !open; btn.setAttribute("aria-expanded", String(open)); if (open) pop.scrollTop = 0; else btn.focus({ preventScroll: true }); }
