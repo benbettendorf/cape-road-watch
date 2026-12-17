@@ -25,6 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_public as bp  # noqa: E402
+import event_pages  # noqa: E402
 
 SAST = timezone(timedelta(hours=2))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -336,7 +337,7 @@ def event_ics(eid, ev, stamp):
         end = e_ev
     if not end or end <= start:
         end = start + timedelta(hours=3)
-    link = SITE_URL + "#e/" + eid
+    link = SITE_URL + "e/" + eid
     lines = []
     if ev.get("advice"):
         lines.append(ev["advice"])
@@ -390,13 +391,13 @@ def static_list(days_ahead=14):
         e = e or s
         if e < now or s > until or (e - s).days > 7:
             continue
-        rows.append((s, e, ev))
+        rows.append((s, e, item.get("id"), ev))
     rows.sort(key=lambda r: r[0])
     if not rows:
         return ""
     esc = html.escape
     lis = []
-    for s, e, ev in rows[:60]:
+    for s, e, eid, ev in rows[:60]:
         sl = s.astimezone(SAST)
         when = f"{sl:%a} {sl.day} {sl:%b}" + ("" if ev.get("allDay") else f", {sl:%H:%M}")
         if e.astimezone(SAST).date() != sl.date() and (ev.get("allDay") or (e - s) >= timedelta(days=1)):
@@ -408,8 +409,11 @@ def static_list(days_ahead=14):
             r = (c.get("road") or "").strip()
             if r and r not in roads:
                 roads.append(r)
-        line = f"<li><b>{esc(when)}</b>: {esc(ev.get('title', ''))}" + (f", {esc(place)}" if place and place.lower() not in ev.get("title", "").lower() else "")
-        line += f". {LEVEL_NAMES[int(ev.get('impact') or 0)]} disruption."
+        title = esc(ev.get('title', ''))
+        if eid and re.fullmatch(r"[a-z0-9][a-z0-9-]{0,120}", str(eid)):
+            title = f'<a href="/e/{eid}">{title}</a>'
+        line = f"<li><b>{esc(when)}</b>: {title}" + (f", {esc(place)}" if place and place.lower() not in ev.get("title", "").lower() else "")
+        line += f". {LEVEL_NAMES[int(ev.get('impact') or 0)]} disruption" + (" (expected traffic surge)." if ev.get("category") == "surge" else ".")
         if roads:
             line += " Roads affected: " + esc(", ".join(roads[:8])) + ("." if len(roads) <= 8 else f" and {len(roads) - 8} more.")
         lis.append(line + "</li>")
@@ -477,6 +481,29 @@ def main(out_dir="site"):
     except (OSError, ValueError) as err:
         print("Calendar files skipped:", err)
 
+    # One page per event, at /e/<id> (events drop out of events.json 14 days after they end)
+    e_dir = os.path.join(out, "e")
+    os.makedirs(e_dir)
+    page_urls = []
+    try:
+        with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
+            items = [(str(i.get("id", "")), i.get("data") or {}) for i in json.load(f).get("events", [])]
+        items = [(i, d) for i, d in items if re.fullmatch(r"[a-z0-9][a-z0-9-]{0,120}", i) and d.get("title")]
+        now_sast = datetime.now(event_pages.SAST)
+        for eid, ev in items:
+            with open(os.path.join(e_dir, eid + ".html"), "w", encoding="utf-8") as g:
+                g.write(event_pages.event_page(eid, ev, items, now_sast, font_css))
+            _, _, _, de = event_pages.times(ev)
+            if not de or de >= now_sast:
+                upd = event_pages.parse(ev.get("updatedAt"))
+                page_urls.append((SITE_URL + "e/" + eid, upd.date().isoformat() if upd else None))
+    except (OSError, ValueError) as err:
+        print("Event pages skipped:", err)
+    with open(os.path.join(out, "event-page.css"), "w", encoding="utf-8") as f:
+        f.write(event_pages.stylesheet(font_css))
+    with open(os.path.join(out, "404.html"), "w", encoding="utf-8") as f:
+        f.write(event_pages.NOT_FOUND)
+
     # Sitemap, dated by the latest event data
     lastmod = None
     try:
@@ -487,7 +514,9 @@ def main(out_dir="site"):
     with open(os.path.join(out, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                 f'  <url><loc>{SITE_URL}</loc>' + (f'<lastmod>{lastmod}</lastmod>' if lastmod else '') + '<changefreq>daily</changefreq></url>\n'
-                f'  <url><loc>{SITE_URL}about</loc><changefreq>monthly</changefreq></url>\n</urlset>\n')
+                f'  <url><loc>{SITE_URL}about</loc><changefreq>monthly</changefreq></url>\n'
+                + "".join(f'  <url><loc>{u}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '<changefreq>daily</changefreq></url>\n' for u, d in page_urls)
+                + '</urlset>\n')
 
     # Service worker: a new version whenever the app files change, so phones pick up updates
     shell = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/apple-touch-icon.png", "/icons/favicon.svg"] + \
@@ -501,7 +530,7 @@ def main(out_dir="site"):
         f.write(sw)
 
     total = sum(os.path.getsize(os.path.join(dp, fn)) for dp, _, fns in os.walk(out) for fn in fns)
-    print(f"Built {out}: index.html {len(page):,} characters, {n_cal} calendar files, {total / 1024:.0f} KB in total")
+    print(f"Built {out}: index.html {len(page):,} characters, {n_cal} calendar files, {len(os.listdir(e_dir))} event pages, {total / 1024:.0f} KB in total")
 
 
 if __name__ == "__main__":

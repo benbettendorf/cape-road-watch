@@ -41,7 +41,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith(".json")) { e.respondWith(networkFirst(req, DATA, url.pathname, true)); return; }
-  if (url.pathname.startsWith("/cal/")) return; // calendar files go straight to the network
+  if (url.pathname.startsWith("/cal/") || url.pathname.startsWith("/e/")) return; // calendar files and event pages go straight to the network
   if (req.mode === "navigate") {
     const key = url.pathname === "/index.html" ? "/" : url.pathname.replace(/\.html$/, "");
     e.respondWith(networkFirst(req, SHELL, key, false));

@@ -15,6 +15,10 @@
   Cache-Control: no-cache
 /about.html
   Cache-Control: no-cache
+/event-page.css
+  Cache-Control: public, max-age=31536000, immutable
+/e/*
+  Cache-Control: public, max-age=600, must-revalidate
 /cal/*
   Content-Type: text/calendar; charset=utf-8
   Cache-Control: public, max-age=600
