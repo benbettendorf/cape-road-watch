@@ -507,6 +507,12 @@ footer { padding-block: 8px 32px; text-align: center; }
 .log-run { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .foot-run { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
 .foot-run:empty { display: none; }
+.foot-run.stale { color: #a84b0c; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .foot-run.stale { color: #f4a261; } }
+.share-wk { width: 100%; }
+.share-wk svg { flex: none; color: var(--muted); margin-right: 4px; }
+.report-line { margin: 10px 2px 0; font-size: 0.9rem; color: var(--muted); }
+.ev-more .report-line { margin: 0 0 2px; }
 </style>
 
 <header class="band">
@@ -549,6 +555,8 @@ footer { padding-block: 8px 32px; text-align: center; }
 
     <section id="secBusy" class="fold" hidden></section>
 
+    <section id="secShare" hidden></section>
+
     <section id="secAreas" hidden>
       <h2>By area, next 7 days</h2>
       <div class="areas" id="areas"></div>
@@ -558,6 +566,7 @@ footer { padding-block: 8px 32px; text-align: center; }
 <div class="wrap"><footer id="foot">
   <nav class="foot-links" aria-label="More">
     <button class="log-link" id="logBtn" type="button" aria-expanded="false" aria-controls="logPop">What's new</button>
+    <a id="reportLink" href="mailto:hello@caperoadwatch.co.za?subject=Report%3A%20road%20closure%20or%20event">Report a closure</a>
     <a href="https://caperoadwatch.co.za/about">About and privacy</a>
     <a href="mailto:hello@caperoadwatch.co.za?subject=Cape%20Road%20Watch">hello@caperoadwatch.co.za</a>
   </nav>
@@ -649,6 +658,11 @@ const CAT_GROUPS = [
 ];
 // Changelog: newest first. Add an entry with every change to the page.
 const CHANGELOG = [
+  ["2026-12-17", [
+    "Share this weekend: one tap puts a short list of the weekend's big disruptions into WhatsApp or a message.",
+    "Report a closure: a link at the bottom, under each day and in each event's details emails us what's missing or wrong.",
+    "If the events haven't been updated for a day and a half, the app now says they may be out of date."
+  ]],
   ["2026-12-09", [
     "The bottom of the page shows when the events were last updated."
   ]],
@@ -929,13 +943,17 @@ function renderPage() {
   const searching = !!(state.searching && state.q.trim());
   const band = document.querySelector(".band"); if (band) band.classList.toggle("searching", state.searching);
 
+  const sl = document.getElementById("staticList"); if (sl && raw.length) sl.remove();
+  const ranAt = meta && meta.lastRun ? toDate(meta.lastRun) : null;
+  const stale = !!(ranAt && now - ranAt.getTime() > 36 * HOUR);
   $("status").hidden = true;
   if (!raw.length) {
     $("status").hidden = false;
     $("status").textContent = "No events yet. The daily check adds events from official and news sources each morning" + (canWrite ? ", or tap “Add event” to add one yourself." : ".");
-  } else if (window.__rwOffline) {
+  } else if (window.__rwOffline || stale) {
     $("status").hidden = false;
-    $("status").textContent = "You're offline. Showing the events saved on this device.";
+    $("status").textContent = (window.__rwOffline ? "You're offline. Showing the events saved on this device. " : "") +
+      (stale ? "Events were last updated " + fStamp.format(ranAt) + ", so they may be out of date." : "");
   }
   const onCal = state.view === "calendar" && !searching;
 
@@ -1007,6 +1025,15 @@ function renderPage() {
       bz.append(box);
     }
   }
+
+  // Share this weekend (calendar view)
+  const sh = $("secShare"); sh.replaceChildren();
+  sh.hidden = !raw.length || !onCal;
+  if (!sh.hidden) sh.append(h("button", { class: "fold fold-head share-wk", type: "button", onclick: shareWeekend },
+    h("span", { class: "fold-main" }, h("span", { class: "fold-title" }, weekendDays(now).length === 1 ? "Share today" : "Share this weekend"),
+      h("span", { class: "fold-sub" }, "A short summary of the big disruptions, ready for WhatsApp")),
+    sv("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" },
+      sv("path", { d: "M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" }))));
 
   // Areas, next 7 days: part of the Map view
   const week = upcoming.filter(m => overlaps(m, new Date(now), new Date(now + 7 * DAY)));
@@ -1216,7 +1243,8 @@ function renderCalendar(list, now) {
     const list = h("div", { class: "ev-list" });
     evs.forEach(m => list.append(eventCard(m)));
     if (film) list.append(filmCard(film));
-    box.append(h("div", { class: "day day-sel" }, h("h3", null, sel === todayK ? "Today" : fDayLong.format(dSel), sub ? h("small", null, sub) : null), evs.length || film ? list : null));
+    box.append(h("div", { class: "day day-sel" }, h("h3", null, sel === todayK ? "Today" : fDayLong.format(dSel), sub ? h("small", null, sub) : null), evs.length || film ? list : null,
+      h("p", { class: "report-line" }, "Know of a closure or event that's missing? ", h("a", { href: reportHref("Report for " + fDayShort.format(dSel), "Date: " + fDayLong.format(dSel)) }, "Report it"))));
   } else box.append(h("p", { class: "count", style: "margin:14px 0 0" }, "Tap a day to see its events."));
 }
 
@@ -1525,6 +1553,46 @@ function eventCard(m) {
 const SITE_URL = "https://caperoadwatch.co.za/";
 const SUPPORT_EMAIL = "hello@caperoadwatch.co.za";
 const eventLink = (m) => SITE_URL + "#e/" + encodeURIComponent(m.id);
+// "Report a closure": an email to hello@ with a short form filled in.
+function reportHref(subject, lead) {
+  const body = (lead ? lead + "\n\n" : "") + "What's happening:\nWhere (road or area):\nWhen (date and time):\nHow you know (a link helps):\n";
+  return "mailto:" + SUPPORT_EMAIL + "?subject=" + encodeURIComponent(subject || "Report: road closure or event") + "&body=" + encodeURIComponent(body);
+}
+// "Share this weekend": a short, WhatsApp-ready list of the weekend's bigger disruptions, city-wide.
+function weekendDays(now) {
+  const t0 = startOfDaySAST(new Date(now)).getTime();
+  const wd = new Date(t0 + 12 * HOUR).getUTCDay();
+  const first = wd === 0 ? 0 : wd === 6 ? 0 : 5 - wd;
+  const n = wd === 0 ? 1 : wd === 6 ? 2 : 3;
+  return Array.from({ length: n }, (_, i) => dayKey(new Date(t0 + (first + i) * DAY + 12 * HOUR)));
+}
+function weekendText(now) {
+  const days = weekendDays(now);
+  const day = (k) => fWdDay.format(new Date(k + "T12:00:00+02:00"));
+  const range = (days.length > 1 ? day(days[0]) + " to " : "") + fDayShort.format(new Date(days[days.length - 1] + "T12:00:00+02:00"));
+  let evs = visibleEvents().filter(m => !m.hidden && !isOngoing(m) && m.impact >= 2 && m.de.getTime() > now && activeDays(m).some(k => days.includes(k)));
+  const big = evs.filter(m => m.impact >= 3), low = evs.filter(m => m.impact < 3).sort((a, b) => a.ds - b.ds);
+  evs = big.concat(low.slice(0, Math.max(0, 8 - big.length)));
+  const firstDay = (m) => activeDays(m).find(k => days.includes(k));
+  evs.sort((a, b) => firstDay(a).localeCompare(firstDay(b)) || a.s - b.s);
+  const head = (days.length === 1 ? "Cape Town today (" : "Cape Town this weekend (") + range + ")";
+  if (!evs.length) return head + ": nothing major listed so far.\n\nCheck before you go: " + SITE_URL;
+  const lines = evs.map(m => {
+    const k = firstDay(m);
+    const when = day(k) + (m.allDay || dayKey(m.s) !== k ? "" : ", " + fTime.format(m.s));
+    const place = (m.venue || "").split(",")[0].trim();
+    const cl = (m.closures || []).map(c => toDate(c.from)).filter(Boolean);
+    const roads = cl.length ? "; roads closed from " + fTime.format(new Date(Math.min(...cl))) : "";
+    return "• " + when + ": " + m.title + (place && !m.title.includes(place) ? ", " + place : "") + " (" + LEVELS[m.impact] + roads + ")";
+  });
+  return head + ":\n" + lines.join("\n") + "\n\nLive updates and road closures: " + SITE_URL;
+}
+async function shareWeekend() {
+  const text = weekendText(Date.now());
+  try { if (navigator.share) { await navigator.share({ text }); return; } } catch (err) { if (err && err.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(text); toast("Copied. Paste it into WhatsApp or a group chat."); }
+  catch { window.prompt("Copy this:", text); }
+}
 async function shareEvent(m) {
   const first = (m.advice || "").split(/(?<=\.)\s/)[0];
   const text = m.title + " · " + whenText(m) + (first ? "\n" + first : "");
@@ -1623,6 +1691,7 @@ function eventBody(m) {
   }
   if ((m.transport || []).length) more.append(h("div", null, h("h4", null, "Getting there"), h("ul", null, m.transport.map(t => h("li", null, t)))));
   if (m.notes) more.append(h("div", null, h("h4", null, "Notes"), h("p", null, m.notes)));
+  more.append(h("p", { class: "report-line" }, "Something wrong or changed? ", h("a", { href: reportHref("Correction: " + m.title, "Event: " + m.title + "\nLink: " + eventLink(m)) }, "Let us know")));
   if ((m.sources || []).length) more.append(h("div", null, h("h4", null, "Sources"),
     h("ul", null, m.sources.filter(s => /^https?:\/\//.test(s.url || "")).map(s => h("li", null, h("a", { href: s.url, target: "_blank", rel: "noopener" }, s.name || s.url))))));
   if (canWrite) {
@@ -1665,6 +1734,9 @@ function renderFooter() {
   if (meta && meta.lastRun) {
     const d = toDate(meta.lastRun);
     $("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently");
+    const stale = d && Date.now() - d.getTime() > 36 * HOUR;
+    $("lastRun").classList.toggle("stale", !!stale);
+    if (stale) $("lastRun").append(" · may be out of date");
   }
 }
 
@@ -1821,6 +1893,7 @@ function setSearch(on) {
   if (on) { $("q").focus(); window.scrollTo({ top: 0 }); } else $("searchBtn").focus({ preventScroll: true });
 }
 $("searchBtn").addEventListener("click", () => setSearch(true));
+$("reportLink").href = reportHref();
 $("qCancel").addEventListener("click", () => setSearch(false));
 $("q").addEventListener("keydown", (e) => { if (e.key === "Escape") setSearch(false); if (e.key === "Enter") e.target.blur(); });
 /* EDITOR START */

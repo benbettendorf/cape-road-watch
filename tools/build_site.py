@@ -15,6 +15,7 @@ The site is the same app as the Obi page (built from app/claude-version.html), p
 Usage: python3 tools/build_site.py [OUTPUT_DIR]   (default: site)
 """
 import hashlib
+import html
 import re
 from datetime import datetime, timedelta, timezone
 import json
@@ -84,6 +85,9 @@ window.addEventListener("online", () => loadEvents(false));
 '''
 
 GLASS_CSS = '''
+#rw .static-list { padding: 8px 0 24px; color: var(--fg); }
+#rw .static-list h2 { font-size: 1.1rem; text-transform: none; margin: 0 0 8px; }
+#rw .static-list ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 0.95rem; }
 /* ===== App version: Liquid Glass layer ===== */
 html, body { margin: 0; background: var(--bg); }
 #rw { min-height: 100vh; padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
@@ -364,6 +368,55 @@ def event_ics(eid, ev, stamp):
     return "\r\n".join(ics_fold(l) for l in body) + "\r\n"
 
 
+LEVEL_NAMES = ["Clear", "Minor", "Low", "Medium", "High", "Extreme"]
+
+
+def static_list(days_ahead=14):
+    """Plain HTML list of the next two weeks' events, for search engines and for the moment before the app loads.
+    The app removes it once its own view is drawn. Built from events.json on every deploy (so every morning)."""
+    try:
+        with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
+            items = json.load(f).get("events", [])
+    except (OSError, ValueError):
+        return ""
+    now = datetime.now(SAST)
+    until = now + timedelta(days=days_ahead)
+    rows = []
+    for item in items:
+        ev = item.get("data") or {}
+        s, e = parse_iso(ev.get("start")), parse_iso(ev.get("end"))
+        if not s or ev.get("status") == "cancelled" or int(ev.get("impact") or 0) < 2:
+            continue
+        e = e or s
+        if e < now or s > until or (e - s).days > 7:
+            continue
+        rows.append((s, e, ev))
+    rows.sort(key=lambda r: r[0])
+    if not rows:
+        return ""
+    esc = html.escape
+    lis = []
+    for s, e, ev in rows[:60]:
+        sl = s.astimezone(SAST)
+        when = f"{sl:%a} {sl.day} {sl:%b}" + ("" if ev.get("allDay") else f", {sl:%H:%M}")
+        if e.astimezone(SAST).date() != sl.date() and (ev.get("allDay") or (e - s) >= timedelta(days=1)):
+            el = e.astimezone(SAST)
+            when += f" to {el:%a} {el.day} {el:%b}"
+        place = (ev.get("venue") or "").split(",")[0].strip()
+        roads = []
+        for c in ev.get("closures") or []:
+            r = (c.get("road") or "").strip()
+            if r and r not in roads:
+                roads.append(r)
+        line = f"<li><b>{esc(when)}</b>: {esc(ev.get('title', ''))}" + (f", {esc(place)}" if place and place.lower() not in ev.get("title", "").lower() else "")
+        line += f". {LEVEL_NAMES[int(ev.get('impact') or 0)]} disruption."
+        if roads:
+            line += " Roads affected: " + esc(", ".join(roads[:8])) + ("." if len(roads) <= 8 else f" and {len(roads) - 8} more.")
+        lis.append(line + "</li>")
+    return ('<section class="static-list" id="staticList" aria-label="Coming up">\n'
+            '<h2>Coming up in Cape Town: events, road closures and traffic</h2>\n<ul>\n' + "\n".join(lis) + '\n</ul>\n</section>\n')
+
+
 def main(out_dir="site"):
     out = os.path.join(ROOT, out_dir) if not os.path.isabs(out_dir) else out_dir
     if os.path.exists(out):
@@ -376,6 +429,8 @@ def main(out_dir="site"):
     body = bp.build(src, SITE_LOADER)
     body = bp.rep(body, '$("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently");',
                   '$("lastRun").textContent = "Events updated " + (d ? fStamp.format(d) : "recently") + (window.__rwOffline ? " · offline, showing saved events" : "");')
+
+    body = bp.rep(body, '<div class="wrap"><footer id="foot">', '<div class="wrap">' + static_list() + '</div>\n<div class="wrap"><footer id="foot">')
 
     font_css = "\n".join(
         f'@font-face {{ font-family: "{fam}"; font-style: normal; font-weight: {w}; font-display: swap; src: url(/fonts/{f}) format("woff2"); }}'
