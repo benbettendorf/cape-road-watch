@@ -1,11 +1,25 @@
 // Cloudflare Workers settings for caperoadwatch.co.za.
 // Cloudflare runs "python3 tools/build_site.py" (build command), then "npx wrangler deploy",
-// which publishes the static app in site/ (including the security headers in site/_headers).
+// which publishes the static app in site/ (including the security headers in site/_headers)
+// and the small Worker in worker/ that runs disruption alerts (/api/push/*, plus a cron every 30 minutes).
 {
   "name": "cape-road-watch",
   "compatibility_date": "2026-10-01",
+  "main": "worker/index.js",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Alert subscriptions (push address, chosen areas, level and time) and the alert keys.
+  "kv_namespaces": [
+    { "binding": "ALERTS", "id": "88fd086d31b245b49f94614b359037cf" }
+  ],
+  // Lets a big alert run split its sending into separate requests.
+  "services": [
+    { "binding": "SELF", "service": "cape-road-watch" }
+  ],
+  "triggers": { "crons": ["*/30 * * * *"] },
+  "observability": { "enabled": true }
 }

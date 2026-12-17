@@ -49,3 +49,25 @@ self.addEventListener("fetch", (e) => {
   }
   e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req)));
 });
+
+// Disruption alerts: show the notification the alert service sent, and open the event when it's tapped.
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { d = { body: e.data ? e.data.text() : "" }; }
+  const title = d.title || "Cape Road Watch";
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || "Something big is coming up. Open the app for details.",
+    icon: "/icons/icon-192.png",
+    badge: "/icons/monochrome-512.png",
+    tag: d.tag || "rw-alert",
+    data: { url: d.url || "/" },
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || "/", self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+    for (const c of list) { if (c.url === url && "focus" in c) return c.focus(); }
+    return self.clients.openWindow(url);
+  }));
+});

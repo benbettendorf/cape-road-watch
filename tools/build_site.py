@@ -244,6 +244,149 @@ addPicker();
 '''
 
 
+ALERTS_SCRIPT = r"""<style>
+#rw .al-dlg .sheet { max-width: 520px; }
+#rw .al-intro { margin: 0; color: var(--muted); }
+#rw .al-row { display: grid; gap: 6px; }
+#rw .al-row > b { font-size: 0.9rem; }
+#rw .al-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+#rw .al-levels label { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 999px; cursor: pointer; background: var(--surface-2); font-weight: 600; }
+#rw .al-levels input { position: absolute; opacity: 0; pointer-events: none; }
+#rw .al-levels label:has(input:checked) { border-color: var(--fg); background: var(--surface); box-shadow: inset 0 0 0 1px var(--fg); }
+#rw .al-levels i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+#rw .al-time { min-height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-2); color: var(--fg); font: inherit; padding: 0 12px; max-width: 280px; }
+#rw .al-areas { margin: 0; font-size: 0.95rem; }
+#rw .al-areas button { background: none; border: 0; padding: 0; color: var(--link); font: inherit; text-decoration: underline; cursor: pointer; }
+#rw .al-status { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-weight: 600; }
+#rw .al-status.on { background: var(--lv1-bg); color: var(--lv1-ink); }
+#rw .al-status.err { background: var(--lv4-bg); color: var(--lv4-ink); }
+#rw .al-status:empty { display: none; }
+#rw .al-note { margin: 0; font-size: 0.85rem; color: var(--muted); }
+#rw .al-link::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 6px; vertical-align: -2px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z'/%3E%3C/svg%3E") center/contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3a1.5 1.5 0 0 0-3 0v1.16A7 7 0 0 0 5 11v5l-2 2v1h18v-1z'/%3E%3C/svg%3E") center/contain no-repeat; }
+</style>
+<script>
+// Disruption alerts (Web Push). Settings stay on this device; the server keeps only the push address, areas, level and time.
+(() => {
+  const ZONE_NAMES = { cbd: "City Centre & Foreshore", greenpoint: "Green Point & Waterfront", atlantic: "Atlantic Seaboard", southern: "Southern Suburbs", northern: "Northern Suburbs", flats: "Cape Flats & N2", farsouth: "Far South", westcoast: "Blouberg & West Coast", helderberg: "Helderberg", winelands: "Winelands", regional: "Routes into town" };
+  const LEVEL_OPTS = [[3, "Medium and up"], [4, "High and up"], [5, "Extreme only"]];
+  const TIME_OPTS = [["Evening before", ["17:00", "18:00", "19:00", "20:00", "21:00"]], ["On the morning", ["06:00", "06:30", "07:00"]]];
+  const get = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const zonesNow = () => { const p = get("rw.prefs"); return p && Array.isArray(p.zones) ? p.zones.filter((z) => ZONE_NAMES[z]) : []; };
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const b64ToBytes = (b) => { const s = (b + "===".slice((b.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"); const r = atob(s); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+  async function post(path, body) {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let d = {}; try { d = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(d.error || "Couldn't reach the alerts service. Try again in a moment.");
+    return d;
+  }
+  async function currentSub() { if (!supported) return null; const reg = await navigator.serviceWorker.ready; return reg.pushManager.getSubscription(); }
+  async function subscribe(settings) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) {
+      const k = await fetch("/api/push/key").then((r) => { if (!r.ok) throw new Error("Alerts aren't available right now. Try again later."); return r.json(); });
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(k.key) });
+    }
+    const zones = zonesNow();
+    await post("/api/push/subscribe", { subscription: sub.toJSON(), zones, minLevel: settings.minLevel, time: settings.time });
+    set("rw.alerts", { on: true, minLevel: settings.minLevel, time: settings.time, zones: zones.join(","), synced: Date.now() });
+    return sub;
+  }
+
+  function el(tag, attrs, ...kids) { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") n.className = v; else if (k.startsWith("on")) n[k] = v; else if (v != null && v !== false) n.setAttribute(k, v); } for (const c of kids.flat()) if (c != null) n.append(c); return n; }
+  let dlg;
+  function openAlerts() {
+    if (!dlg) { dlg = el("dialog", { class: "al-dlg", "aria-labelledby": "alTitle" }); (document.getElementById("rw") || document.body).append(dlg); }
+    const saved = get("rw.alerts") || {};
+    const s = { minLevel: saved.minLevel || 4, time: saved.time || "18:00" };
+    const status = el("p", { class: "al-status", role: "status", "aria-live": "polite" });
+    const say = (t, cls) => { status.textContent = t; status.className = "al-status" + (cls ? " " + cls : ""); };
+    const zones = zonesNow();
+    const areas = el("p", { class: "al-areas" }, zones.length ? "For your areas: " + zones.map((z) => ZONE_NAMES[z]).join(", ") + ". " : "For all areas. ",
+      el("button", { type: "button", onclick: () => { close(); const b = document.getElementById("areasBtn"); if (b) b.click(); } }, zones.length ? "Change areas" : "Pick your areas"));
+    const levels = el("div", { class: "al-levels", role: "radiogroup", "aria-label": "Disruption level" },
+      LEVEL_OPTS.map(([v, t]) => el("label", { "data-l": v }, el("input", { type: "radio", name: "alLevel", value: v, checked: v === s.minLevel ? "" : null, onchange: () => { s.minLevel = v; } }), el("i"), t)));
+    const time = el("select", { class: "al-time", "aria-label": "When to send alerts", onchange: (e) => { s.time = e.target.value; } },
+      TIME_OPTS.map(([g, ts]) => el("optgroup", { label: g }, ts.map((t) => el("option", { value: t, selected: t === s.time ? "" : null }, t + (g === "Evening before" ? " the evening before" : " on the day"))))));
+    const actions = el("div", { class: "actions" });
+    const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); };
+    const body = [el("h2", { id: "alTitle" }, "Disruption alerts"),
+      el("p", { class: "al-intro" }, "Get a notification when something big is coming: road closures, stadium days, races and traffic surges. Only when it matters, no sign-up.")];
+
+    if (!supported || (ios && !standalone)) {
+      body.push(el("p", { class: "al-status" }, ios && !standalone
+        ? "On iPhone and iPad, alerts work once Cape Road Watch is on your Home Screen. Add it, open it from the Home Screen, then turn alerts on here."
+        : "This browser can't show notifications. Try Chrome, Edge, Firefox or Safari, or add the app to your home screen."));
+      if (ios && !standalone) actions.append(el("button", { class: "btn btn-sign", type: "button", onclick: () => { close(); const l = document.getElementById("installLink"); if (l) { l.hidden = false; l.click(); } } }, "How to add it"));
+      actions.append(el("button", { class: "btn btn-quiet", type: "button", onclick: close }, "Close"));
+      dlg.replaceChildren(el("form", { class: "sheet", onsubmit: (e) => e.preventDefault() }, body, actions));
+    } else {
+      const on = !!saved.on && Notification.permission === "granted";
+      const save = el("button", { class: "btn btn-sign", type: "button" }, on ? "Save" : "Turn on alerts");
+      const test = el("button", { class: "btn btn-quiet", type: "button", hidden: on ? null : "" }, "Send a test");
+      const off = el("button", { class: "btn btn-quiet", type: "button", hidden: on ? null : "" }, "Turn off");
+      const busy = (b) => { [save, test, off].forEach((x) => { x.disabled = b; }); };
+      save.onclick = async () => {
+        busy(true); say("Turning on\u2026");
+        try {
+          if (Notification.permission === "denied") throw new Error("Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.");
+          if (Notification.permission !== "granted" && (await Notification.requestPermission()) !== "granted") throw new Error("Notifications weren't allowed, so alerts stay off.");
+          const sub = await subscribe(s);
+          const first = !on;
+          save.textContent = "Save"; test.hidden = false; off.hidden = false;
+          say("Alerts are on: " + LEVEL_OPTS.find((o) => o[0] === s.minLevel)[1].toLowerCase() + ", at " + s.time + (Number(s.time.slice(0, 2)) >= 12 ? " the evening before." : " on the day."), "on");
+          if (first) post("/api/push/test", { endpoint: sub.endpoint }).catch(() => {});
+          updateLink();
+        } catch (err) { say(err.message || String(err), "err"); }
+        busy(false);
+      };
+      test.onclick = async () => {
+        busy(true);
+        try { const sub = await currentSub(); if (!sub) throw new Error("Turn alerts on first."); await post("/api/push/test", { endpoint: sub.endpoint }); say("Test sent. It should arrive in a few seconds.", "on"); }
+        catch (err) { say(err.message || String(err), "err"); }
+        busy(false);
+      };
+      off.onclick = async () => {
+        busy(true);
+        try { const sub = await currentSub(); if (sub) { await post("/api/push/unsubscribe", { endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); } set("rw.alerts", { on: false, minLevel: s.minLevel, time: s.time }); save.textContent = "Turn on alerts"; test.hidden = true; off.hidden = true; say("Alerts are off."); updateLink(); }
+        catch (err) { say(err.message || String(err), "err"); }
+        busy(false);
+      };
+      actions.append(save, test, off, el("button", { class: "btn btn-quiet", type: "button", onclick: close }, "Close"));
+      if (on) say("Alerts are on.", "on");
+      body.push(el("div", { class: "al-row" }, el("b", null, "Which disruptions"), levels), el("div", { class: "al-row" }, el("b", null, "When"), time), areas, status,
+        el("p", { class: "al-note" }, "We keep only this device's notification address, your areas, level and time. You can turn alerts off here at any time."));
+      dlg.replaceChildren(el("form", { class: "sheet", onsubmit: (e) => e.preventDefault() }, body, actions));
+    }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function updateLink() { const a = document.getElementById("alertsLink"); if (a) a.textContent = (get("rw.alerts") || {}).on ? "Alerts on" : "Get alerts"; }
+  function addLink() {
+    const nav = document.querySelector("#foot .foot-links"); if (!nav || document.getElementById("alertsLink")) return;
+    const b = el("button", { class: "log-link al-link", id: "alertsLink", type: "button", onclick: openAlerts }, "Get alerts");
+    nav.prepend(b); updateLink();
+  }
+  addLink();
+  // Offer alerts in the My areas dialog too
+  const pref = document.getElementById("prefForm");
+  if (pref && !document.getElementById("alPrefLink")) pref.append(el("p", { class: "al-note", id: "alPrefLink" }, "Want a heads-up before big disruptions in these areas? ", el("button", { type: "button", class: "log-link", style: "padding:0;text-decoration:underline", onclick: () => { const d = document.getElementById("prefDlg"); if (d && d.close) d.close(); openAlerts(); } }, "Get alerts")));
+  // Keep the server in step: re-send when My areas change, when the browser renewed the subscription, or weekly.
+  window.addEventListener("load", async () => {
+    const a = get("rw.alerts"); if (!a || !a.on || !supported || Notification.permission !== "granted") return;
+    try {
+      const sub = await currentSub();
+      if (!sub || a.zones !== zonesNow().join(",") || Date.now() - (a.synced || 0) > 7 * 86400e3) await subscribe(a);
+    } catch (e) {}
+  });
+  window.rwOpenAlerts = openAlerts;
+})();
+</script>
+"""
+
 def head(font_css):
     robots = "index, follow" if INDEXABLE else "noindex"
     ld_json = json.dumps({
@@ -439,7 +582,7 @@ def main(out_dir="site"):
     font_css = "\n".join(
         f'@font-face {{ font-family: "{fam}"; font-style: normal; font-weight: {w}; font-display: swap; src: url(/fonts/{f}) format("woff2"); }}'
         for fam, w, f in FONTS)
-    page = head(font_css) + body + "\n<style>" + GLASS_CSS + "</style>\n" + APP_SCRIPT + "</body>\n</html>\n"
+    page = head(font_css) + body + "\n<style>" + GLASS_CSS + "</style>\n" + APP_SCRIPT + ALERTS_SCRIPT + "</body>\n</html>\n"
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
 
@@ -499,6 +642,25 @@ def main(out_dir="site"):
                 page_urls.append((SITE_URL + "e/" + eid, upd.date().isoformat() if upd else None))
     except (OSError, ValueError) as err:
         print("Event pages skipped:", err)
+    # Small feed for the alert sender (worker/index.js): Medium and up, starting within the next 4 days
+    feed = []
+    now_ms = datetime.now(timezone.utc).timestamp() * 1000
+    for eid, ev in items:
+        lvl = int(ev.get("impact") or 0)
+        s_, e_, ds_, de_ = event_pages.times(ev)
+        if lvl < 3 or not ds_ or not de_ or (de_ - ds_) > timedelta(days=7):
+            continue
+        ds_ms = ds_.timestamp() * 1000
+        if not (now_ms - 86400e3 <= ds_ms <= now_ms + 4 * 86400e3):
+            continue
+        froms = [event_pages.parse(c.get("from")) for c in ev.get("closures") or [] if c.get("road")]
+        froms = [x for x in froms if x]
+        feed.append({"id": eid, "title": ev.get("title", ""), "zone": ev.get("zone", ""), "impact": lvl,
+                     "venue": (ev.get("venue") or "").split(",")[0].strip(), "ds": int(ds_ms), "s": int((s_ or ds_).timestamp() * 1000),
+                     "allDay": bool(ev.get("allDay")), "roadsFrom": int(min(froms).timestamp() * 1000) if froms else None})
+    with open(os.path.join(out, "alert-feed.json"), "w", encoding="utf-8") as f:
+        json.dump({"generatedAt": datetime.now(timezone.utc).isoformat(), "events": feed}, f, ensure_ascii=False, separators=(",", ":"))
+
     with open(os.path.join(out, "event-page.css"), "w", encoding="utf-8") as f:
         f.write(event_pages.stylesheet(font_css))
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8") as f:
