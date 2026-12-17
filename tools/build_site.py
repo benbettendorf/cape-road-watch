@@ -661,6 +661,51 @@ def main(out_dir="site"):
     with open(os.path.join(out, "alert-feed.json"), "w", encoding="utf-8") as f:
         json.dump({"generatedAt": datetime.now(timezone.utc).isoformat(), "events": feed}, f, ensure_ascii=False, separators=(",", ":"))
 
+    # llms.txt: a plain-text guide for AI assistants and search tools (https://llmstxt.org), rebuilt with the data
+    up = []
+    for eid, ev in items:
+        s_, e_, ds_, de_ = event_pages.times(ev)
+        lvl = int(ev.get("impact") or 0)
+        if not s_ or lvl < 3 or not de_ or de_ < now_sast or ds_ > now_sast + timedelta(days=30):
+            continue
+        up.append((ds_, eid, ev, lvl, s_))
+    up.sort(key=lambda r: r[0])
+    lv_names = ["Clear", "Minor", "Low", "Medium", "High", "Extreme"]
+    lines = [f"- [{ev.get('title','')}]({SITE_URL}e/{eid}): " + (f"ongoing since {event_pages.d_short(s_)}" if s_ < now_sast - timedelta(days=1) else f"{event_pages.d_short(s_)} {s_.year}") + ", "
+             f"{(ev.get('venue') or event_pages.ZONES.get(ev.get('zone'), 'Cape Town')).split(',')[0]}, {lv_names[lvl]} disruption"
+             for _, eid, ev, lvl, s_ in up[:40]]
+    llms = f"""# Cape Road Watch
+
+> Free, independent guide to road closures, traffic and crowds from events in Cape Town, South Africa, and up to about 80 km around it (Stellenbosch, Paarl, Somerset West, the West Coast). Checked every morning from public sources: City of Cape Town road-closure notices, venues, ticket sellers, race and festival organisers, news reports, traffic authorities and the City's film permit system.
+
+Each event has its own page with the date and times in South African time (UTC+2), the area, a disruption level, the roads closed and when, advice for drivers, getting there, and sources. Closures marked as official come from the City's published lists; otherwise the page says they are the roads usually closed for that kind of event. Information can change at short notice; on the day, road signs, traffic officers and official announcements take priority. Cape Road Watch is not run by or linked to the City of Cape Town or any venue.
+
+Disruption levels: Minor (small events, short roadworks), Low (busier roads near a venue), Medium (closures around a venue or peak-hour congestion, holiday traffic peaks), High (big crowds and several closures), Extreme (route closures across large parts of the city, such as the Cape Town Cycle Tour).
+
+## Main pages
+
+- [Cape Road Watch app]({SITE_URL}): calendar, map and list of upcoming events and closures
+- [About and privacy]({SITE_URL}about): how it works, sources, disruption levels
+- [Sitemap]({SITE_URL}sitemap.xml): every upcoming event page
+
+## Data
+
+- [events.json]({SITE_URL}events.json): all upcoming events as JSON, updated every morning (fields include title, start, end, disruptStart, disruptEnd, venue, zone, impact 1-5, status, closures with road, section, from, to and kind, advice, sources)
+- [films.json]({SITE_URL}films.json): City Centre film shoot bookings by day
+
+## Coming up in the next 30 days (Medium and up)
+
+""" + ("\n".join(lines) if lines else "- Nothing Medium or above in the next 30 days.") + f"""
+
+## Contact
+
+- hello@caperoadwatch.co.za for corrections and missing closures
+
+Generated {now_sast:%Y-%m-%d %H:%M} (UTC+2).
+"""
+    with open(os.path.join(out, "llms.txt"), "w", encoding="utf-8") as f:
+        f.write(llms)
+
     with open(os.path.join(out, "event-page.css"), "w", encoding="utf-8") as f:
         f.write(event_pages.stylesheet(font_css))
     with open(os.path.join(out, "404.html"), "w", encoding="utf-8") as f:
