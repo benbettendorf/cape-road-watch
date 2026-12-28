@@ -307,7 +307,7 @@ def event_page(eid, ev, all_events, now, font_css):
         chips.append('<span class="chip bad">Cancelled</span>')
     elif ev.get("status") == "reported":
         chips.append('<span class="chip warn">Reported, unconfirmed</span>')
-    elif ev.get("status") == "expected" or ev.get("origin") == "predicted":
+    elif ev.get("status") == "expected" or (ev.get("origin") == "predicted" and ev.get("status") != "confirmed"):
         chips.append('<span class="chip warn">Not yet confirmed</span>')
     else:
         chips.append('<span class="chip">Confirmed</span>')

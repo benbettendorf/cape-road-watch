@@ -919,7 +919,7 @@ function statusChip(m) {
   if (m.status === "cancelled") return h("span", { class: "chip" }, "Cancelled");
   if (isSurge(m)) return h("span", { class: "chip warn" }, "Expected traffic surge");
   if (m.status === "reported") return h("span", { class: "chip warn" }, "Reported, unconfirmed");
-  if (m.status === "expected" || m.origin === "predicted") return h("span", { class: "chip warn" }, "Expected, not confirmed");
+  if (m.status === "expected" || (m.origin === "predicted" && m.status !== "confirmed")) return h("span", { class: "chip warn" }, "Expected, not confirmed");
   return h("span", { class: "chip ok" }, "Confirmed");
 }
 const sevPill = (l) => h("span", { class: "sev", "data-l": l }, h("i"), LEVELS[l]);
@@ -1551,7 +1551,7 @@ function placeLine(m) {
   else if (v && ZONES[m.zone] && v !== ZONES[m.zone]) parts.push(ZONES[m.zone]);
   if (isSurge(m)) parts.push("expected traffic surge");
   else if (m.status === "reported") parts.push("unconfirmed");
-  else if (m.status === "expected" || m.origin === "predicted") parts.push("not yet confirmed");
+  else if (m.status === "expected" || (m.origin === "predicted" && m.status !== "confirmed")) parts.push("not yet confirmed");
   return parts.filter(Boolean).join(" · ");
 }
 function eventCard(m) {
