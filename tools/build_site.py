@@ -5,7 +5,7 @@ Cloudflare Pages runs this on every push to main:
   Build command:     python3 tools/build_site.py
   Output directory:  site
 
-The site is the same app as the Obi page (built from app/claude-version.html), plus:
+The site is the same app as the old public page (built from app/claude-version.html), plus:
 - a full HTML page with its own title, link preview, icons and manifest, so phones can install it,
 - the Liquid Glass look (frosted header and floating tab bar),
 - self-hosted fonts (no Google requests), security headers (pwa/_headers),

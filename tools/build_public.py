@@ -127,7 +127,7 @@ body:has(#rw) { background: var(--bg); margin: 0; }
     return s[:a] + loader + s[b + len("})();\n"):]
 
 
-# Loader for the Obi page: data from GitHub, refreshed every 30 minutes while the page is visible
+# Loader for the old public page: data from GitHub, refreshed every 30 minutes while the page is visible
 # and when someone comes back to it. The browser may reuse a copy up to 10 minutes old.
 PUBLIC_LOADER = f'''const DATA_URL = "{DATA_URL}";
 const FILMS_URL = "{FILMS_URL}";

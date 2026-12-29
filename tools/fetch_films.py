@@ -9,7 +9,7 @@ Usage: python3 tools/fetch_films.py DAYS [OUTPUT_JSON]
   DAYS         number of days to fetch, starting today (Cape Town time)
   OUTPUT_JSON  optional; without it, only a summary is printed
 
-Kept: bookings within RADIUS_M of CENTRE (Obi, 14 Long Street; any corner of the
+Kept: bookings within RADIUS_M of CENTRE (a central point; any corner of the
 outline inside the circle), excluding micro shoots, cancelled and rejected bookings.
 The City officer's name that the service returns is never kept.
 
@@ -33,7 +33,7 @@ URL = "https://web1.capetown.gov.za/web1/filmviewerjs/FilmPermittingService.svc/
 STREETS_URL = "https://citymaps.capetown.gov.za/agsext/rest/services/Search_Layers/SL_RGDB_PRTY_TM/MapServer/0/query"
 UA = "CapeRoadWatch/1.0 (+https://github.com/benbettendorf/cape-road-watch)"
 SAST = timezone(timedelta(hours=2))
-CENTRE = (-33.919612, 18.42201)  # Obi, 14 Long Street
+CENTRE = (-33.919612, 18.42201)  # City Centre reference point
 RADIUS_M = 1500
 PERMITTED = {2, 6}   # Approved, Permit
 PENDING = {1, 3}     # None, Pending  (4 Cancelled and 5 Rejected are dropped)
